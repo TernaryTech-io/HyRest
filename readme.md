@@ -34,6 +34,7 @@ HyRest simplifies working with Hyland's OnBase REST API by providing an intuitiv
 - ✅ Authentication with Hyland Identity Server
 - ✅ Workflow: life cycles, queues, work items, and ad hoc, system and API tasks
 - ✅ WorkView: applications, classes, objects (create, read, update, delete), queries, filters, filter bars and data sets
+- ✅ Administration: users, user groups and their rights, password policies, and document type, keyword type and file type configuration
 - 🚧 Forms integration (coming soon)
 
 ## Documentation
@@ -378,6 +379,24 @@ await first.SaveAsync();
 ```
 
 See [WorkView](/docs/WorkView.md) for saved filters, creating objects, data sets and validation errors.
+
+### Administering OnBase
+
+Create a user, put it in a group, and give the group a document type:
+
+```csharp
+var clerks = app.Administration.UserGroups["CLERKS"];
+var user = await app.Administration.Users.CreateAsync("NEWBIE", "Initial-Pa55", [clerks],
+    u => u.RealName = "New Person");
+
+await user.UpdateAsync(u => u.EmailAddress = "newbie@example.com");
+
+var invoice = app.Administration.DocumentTypes["Invoice"];
+var allowed = await clerks.GetDocumentTypesAsync();
+await clerks.SetDocumentTypesAsync(allowed.Append(invoice));
+```
+
+See [Administration](/docs/Administration.md) for rights, password policies, keyword types, the change log and EVM.
 
 ## Best Practices
 
