@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using Ternary.DataConversions.Providers;
+using Ternary.Data.Conversion.Providers;
 
 /*
  * TO DO: Validate DataTypes, Create DataTypeConversionProviders

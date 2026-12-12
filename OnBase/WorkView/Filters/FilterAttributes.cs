@@ -1,4 +1,4 @@
-﻿using Ternary.DataConversions.Extensions;
+﻿using Ternary.Data.Conversion.Extensions;
 
 namespace HyRest.OnBase.WorkView;
 

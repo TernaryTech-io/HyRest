@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Ternary.DataConversions.Extensions;
+using Ternary.Data.Conversion.Extensions;
 using HyRest.Utilities;
 
 namespace HyRest.OnBase.Core;

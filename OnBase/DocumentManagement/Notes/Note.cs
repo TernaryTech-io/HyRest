@@ -1,4 +1,4 @@
-﻿using Ternary.DataConversions.Extensions;
+﻿using Ternary.Data.Conversion.Extensions;
 using HyRest.Utilities;
 using System.Text.Json.Serialization;
 
