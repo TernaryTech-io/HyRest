@@ -1,40 +1,28 @@
-﻿using System.Globalization;
-using Ternary.Data.Conversion.Providers;
-
 namespace HyRest.OnBase.WorkView;
 
+/// <summary>
+/// The attributes of every class the user can see, fetched from OnBase on first use. Look items up by id, name or system name.
+/// </summary>
+/// <remarks>
+/// Loading it reads the attributes of every class. To work with one class, prefer <see cref="Class.Attributes"/>,
+/// which shares the same instances.
+/// </remarks>
 public class Attributes : OnBaseItemTypeCollectionService<OnBaseWorkView, Attribute>
-{    
-    public Attributes(OnBaseWorkView module) : base(module)
+{
+    internal Attributes(OnBaseWorkView module) : base(module)
     {
-        
     }
 
     /// <inheritdoc />
     protected override async Task GetCollection(CancellationToken token = default)
     {
-        foreach (var app in Module.Classes.ToList())
-        {
-            var col = await Module.Service.GetAttributes(app.Id.ToString(), token);
-            col?.Items
-                    .Select(i => new Attribute(Module, i))
-                    .ToList()
-                    .ForEach(i => Add(i));
-        }
+        foreach (var cls in await Module.Classes.ToListAsync(token).ConfigureAwait(false))
+            foreach (var attribute in await cls.GetAttributesAsync(token).ConfigureAwait(false))
+                AddOrUpdate(attribute);
     }
-    /// <inheritdoc />
-    protected override async Task<Attribute?> GetOne(string id, CancellationToken token = default)
-    {
-        foreach (var cls in Module.Classes.ToList())
-        {
-            if (cls.Attributes.Any(a => a.Id.ToString() == id))
-            {
-                var model = await Module.Service.GetAttribute(cls.Id.ToString(), id, token);
-                if (model != null)
-                    return new Attribute(Module, model);
-            }
-        }
 
-        return null;
-    }
+    /// <inheritdoc />
+    /// <remarks>The list already holds every detail OnBase offers, so the listed item is returned.</remarks>
+    protected override Task<Attribute?> GetOne(string id, CancellationToken token = default)
+        => Task.FromResult(FirstOrDefault(a => a.DataAddress == id));
 }

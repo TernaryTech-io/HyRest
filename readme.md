@@ -33,7 +33,7 @@ HyRest simplifies working with Hyland's OnBase REST API by providing an intuitiv
 - ✅ Note management
 - ✅ Authentication with Hyland Identity Server
 - ✅ Workflow: life cycles, queues, work items, and ad hoc, system and API tasks
-- 🚧 WorkView: applications, classes and filters (in progress)
+- ✅ WorkView: applications, classes, objects (create, read, update, delete), queries, filters, filter bars and data sets
 - 🚧 Forms integration (coming soon)
 
 ## Documentation
@@ -358,6 +358,26 @@ if (outcome is { IsFailed: true })
 ```
 
 See [Workflow](/docs/Workflow.md) for filters, system and API tasks, and work item history.
+
+### Working with WorkView
+
+Query a class, change an object, and save it:
+
+```csharp
+var invoice = app.WorkView.Classes["Invoice"];
+
+var open = await invoice.CreateQuery()
+    .Where("Status", Operator.Equal, "Open")
+    .And("Amount", Operator.GreaterThan, 1000m)
+    .Select("Number", "Amount", "Customer.Name")
+    .ExecuteAsync();
+
+var first = open.Objects[0];
+first.SetValue("Status", "Approved");
+await first.SaveAsync();
+```
+
+See [WorkView](/docs/WorkView.md) for saved filters, creating objects, data sets and validation errors.
 
 ## Best Practices
 
