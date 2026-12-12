@@ -12,7 +12,7 @@ public class Filter : OnBaseItemTypeService<OnBaseWorkView, FilterModel>
     {
 
     }
-    public Class Class
+    public Class? Class
     {
         get
         {
@@ -20,7 +20,8 @@ public class Filter : OnBaseItemTypeService<OnBaseWorkView, FilterModel>
             {
                 if (!_hydrated)
                     Sync(_ => GetFilterDetails());
-                _class = Module.Classes.Find(Item.ClassId);
+                if (Item.ClassId is { } classId)
+                    _class = Module.Classes.Find(classId);
             }
             return _class;
         }

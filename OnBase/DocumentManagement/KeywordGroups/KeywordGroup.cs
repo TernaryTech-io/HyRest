@@ -192,7 +192,6 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
 
 public interface IKeywordGroup : IOnBaseItemService
 {
-    long Id { get; }    
     KeywordTypeGroupType GroupType { get; }
     KeywordTypeGroup? KeywordTypeGroup { get; }
     Keyword? this[string name] { get; }

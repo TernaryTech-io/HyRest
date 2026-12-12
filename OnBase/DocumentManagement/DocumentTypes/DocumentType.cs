@@ -43,7 +43,7 @@ public sealed class DocumentType : OnBaseItemTypeService<OnBaseCore, DocumentTyp
         }
     }
     [JsonIgnore] //To Slow for retreiving all document types.
-    public KeywordTypeCollection KeywordTypeCollection
+    public KeywordTypeCollection? KeywordTypeCollection
     {
         get
         {

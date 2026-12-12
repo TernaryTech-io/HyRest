@@ -33,11 +33,12 @@ public class User : OnBaseItemTypeService<OnBaseAdministration, UserModel>
             return Item.EmailAddress;
         }
     }
-    public bool Active => Item.Deactivated ? true : false;
+    public bool Active => !Item.Deactivated;
 
     private async Task GetDetailedModel()
     {
         var userModel = await Module.Service.GetUser(Item.Id);
-        ReplaceModel(userModel);
+        if (userModel is not null)
+            ReplaceModel(userModel);
     }
 }

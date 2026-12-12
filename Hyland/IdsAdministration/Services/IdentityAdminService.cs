@@ -20,16 +20,16 @@ public class IdentityAdminService : HylandService<IHylandIdentityServiceAdminist
     public Task RemoveAdminUserAsync(string tenantId, string username, string version = DefaultVersion)
         => Run(api => api.AdminsDelete(tenantId, username, version));
 
-    public Task<ICollection<ApiResource>> ListApiResourcesAsync(string tenantId, string version = DefaultVersion)
+    public Task<ICollection<ApiResource>?> ListApiResourcesAsync(string tenantId, string version = DefaultVersion)
         => Run(api => api.ApiresourcesGet(tenantId, version));
 
     public Task<ApiResource?> CreateApiResourceAsync(string tenantId, CreateModifyApiResource body, string version = DefaultVersion)
         => Run(api => api.ApiresourcesPost(tenantId, version, body));
 
-    public Task GetApiResourceAsync(string tenantId, string apiResourceId, string version = DefaultVersion)
+    public Task<ApiResource?> GetApiResourceAsync(string tenantId, string apiResourceId, string version = DefaultVersion)
         => Run(api => api.ApiresourcesGet2(tenantId, apiResourceId, version));
 
-    public Task<ApiResource> UpdateApiResourceAsync(string tenantId, string apiResourceId, CreateModifyApiResource body, string version = DefaultVersion)
+    public Task<ApiResource?> UpdateApiResourceAsync(string tenantId, string apiResourceId, CreateModifyApiResource body, string version = DefaultVersion)
         => Run(api => api.ApiresourcesPut(tenantId, apiResourceId, version, body));
 
     public Task DeleteApiResourceAsync(string tenantId, string apiResourceId, string version = DefaultVersion)
@@ -41,7 +41,7 @@ public class IdentityAdminService : HylandService<IHylandIdentityServiceAdminist
     public Task<Client?> CreateClientAsync(string tenantId, CreateModifyClient body, string version = DefaultVersion)
         => Run(api => api.ClientsPost(tenantId, version, body));
 
-    public Task GetClientAsync(string tenantId, string clientId, string version = DefaultVersion)
+    public Task<Client?> GetClientAsync(string tenantId, string clientId, string version = DefaultVersion)
         => Run(api => api.ClientsGet2(tenantId, clientId, version));
 
     public Task<Client?> UpdateClientAsync(string tenantId, string clientId, CreateModifyClient body, string version = DefaultVersion)

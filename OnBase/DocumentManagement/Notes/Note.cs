@@ -13,7 +13,7 @@ public class Note : OnBaseItemService<OnBaseCore, NoteModel>
     }
     public override string? TypeId => Item.NoteTypeId;
     [JsonIgnore]
-    public NoteType NoteType
+    public NoteType? NoteType
     {
         get
         {
@@ -73,9 +73,8 @@ public class Note : OnBaseItemService<OnBaseCore, NoteModel>
         => Module.Service.DeleteNote(Item.Id, token);   
     private void GetNoteType()
     {
-        var item = Module.NoteTypes.Find(Item.NoteTypeId);
-        if (item != null && item is NoteType nt)
-            _noteType = nt;
+        if (Item.NoteTypeId is { } typeId && Module.NoteTypes.Find(typeId) is { } noteType)
+            _noteType = noteType;
     }
     private void GetCreatedByUser()
     {

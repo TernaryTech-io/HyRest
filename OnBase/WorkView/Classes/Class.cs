@@ -27,7 +27,7 @@ public class Class : OnBaseItemTypeService<OnBaseWorkView, ClassModel>
             return _attributes.AsReadOnly();
         }
     }    
-    public ClassAccessRights AccessRights
+    public ClassAccessRights? AccessRights
     {
         get
         {

@@ -37,6 +37,7 @@ public class Application : OnBaseItemTypeService<OnBaseWorkView, ApplicationMode
     private async Task PopulateClasses()
     {
         var classes = await Module.Service.GetClasses(Item.Id);
-        _classes.AddRange(classes.Items.Select(i =>  new Class(Module, i)));
+        if (classes?.Items is { } items)
+            _classes.AddRange(items.Select(i => new Class(Module, i)));
     }
 }

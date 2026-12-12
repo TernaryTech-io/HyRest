@@ -5,10 +5,6 @@ namespace HyRest.OnBase.Core;
 
 public class StandAloneKeywordTypes : KeywordTypeGroup
 {
-    internal StandAloneKeywordTypes() 
-    {
-        
-    }
     internal StandAloneKeywordTypes(OnBaseCore core, KeywordTypeGroupModel item) : base(core, item)
     {
         item.KeywordTypes?.ToList()
@@ -40,10 +36,6 @@ public abstract class KeywordTypeGroup: OnBaseItemTypeService<OnBaseCore, Keywor
 {
     private List<KeywordType> _keywordTypes { get; set; } = [];
     private KeywordTypeGroupType _groupType { get; set; }
-    /// <summary>
-    /// For rare instances of no standalone keywords.
-    /// </summary>
-    internal KeywordTypeGroup() : base(null, null) => _groupType = KeywordTypeGroupType.StandAlone; 
     internal KeywordTypeGroup(OnBaseCore core, KeywordTypeGroupModel item) : base(core, item)
     {
         if (item.StorageType == KeywordTypeGroupStorageType.MultiInstance)
@@ -94,8 +86,8 @@ public abstract class KeywordTypeGroup: OnBaseItemTypeService<OnBaseCore, Keywor
 public interface IKeywordTypeGroup
 {
     long Id { get; }
-    string Name { get; }
-    string SystemName { get; }
+    string? Name { get; }
+    string? SystemName { get; }
     KeywordTypeGroupType StorageType { get; }
     KeywordType? this[long id] { get; }
     KeywordType? this[string identifier] { get; }

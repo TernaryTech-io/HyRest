@@ -7,17 +7,18 @@ public class ColumnAttribute : OnBaseRestService
     private OnBaseWorkView _module => (OnBaseWorkView)base.Module;
     private ColumnModel _item { get; set; }
     //We can't do anything yet until we know the parent class of the attribute.
-    List<long> DataAddressParts => _item.DataAddress.Split('.').Select(p => p.ConvertTo<long>()).ToList();
+    List<long> DataAddressParts
+        => _item.DataAddress != null ? _item.DataAddress.Split('.').Select(p => p.ConvertTo<long>()).ToList() : [];
     internal ColumnAttribute(OnBaseWorkView module, ColumnModel item, Class attributeClass) : base(module)
     {
         _item = item;
         AttributeClass = attributeClass;
     }
     public Class AttributeClass { get; }
-    public Attribute? Attribute => AttributeClass.Attributes.FirstOrDefault(a => a.Id == DataAddressParts.Last());
+    public Attribute? Attribute => AttributeClass.Attributes.FirstOrDefault(a => a.Id == DataAddressParts.LastOrDefault());
     public AttributeDataType DataType => Attribute?.DataType ?? AttributeDataType.Get(_item.DataType);
     public int Width => _item.Width.ConvertTo<int>();
-    public string DataAddress => _item.DataAddress;
+    public string? DataAddress => _item.DataAddress;
 }
 
 public class EntryConstraintAttribute : OnBaseRestService
@@ -32,7 +33,7 @@ public class EntryConstraintAttribute : OnBaseRestService
         AttributeClass = attributeClass;
     }
     public Class AttributeClass { get; }
-    public Attribute? Attribute => AttributeClass.Attributes.FirstOrDefault(a => a.Id == DataAddressParts.Last());
+    public Attribute? Attribute => AttributeClass.Attributes.FirstOrDefault(a => a.Id == DataAddressParts.LastOrDefault());
     public AttributeDataType DataType => Attribute?.DataType ?? AttributeDataType.Get(_item.DataType);
     public string? Prompt => _item.Prompt;
     public string? DataAddress => _item.DataAddress;
@@ -52,8 +53,8 @@ public class FixedConstraintAttribute : OnBaseRestService
         AttributeClass = attributeClass;
     }
     public Class AttributeClass { get; }
-    public Attribute? Attribute => AttributeClass.Attributes.FirstOrDefault(a => a.Id == DataAddressParts.Last());
-    public AttributeDataType DataType => Attribute.DataType;
+    public Attribute? Attribute => AttributeClass.Attributes.FirstOrDefault(a => a.Id == DataAddressParts.LastOrDefault());
+    public AttributeDataType? DataType => Attribute?.DataType;
     public string? Value => _item.Value;
     public string? DataAddress => _item.DataAddress;
     public Operator Operator => _item.Operator;
@@ -73,8 +74,8 @@ public class SortAttribute : OnBaseRestService
         AttributeClass = attributeClass;
     }
     public Class AttributeClass { get; }
-    public Attribute? Attribute => AttributeClass.Attributes.FirstOrDefault(a => a.Id == DataAddressParts.Last());
-    public AttributeDataType DataType => Attribute.DataType;
+    public Attribute? Attribute => AttributeClass.Attributes.FirstOrDefault(a => a.Id == DataAddressParts.LastOrDefault());
+    public AttributeDataType? DataType => Attribute?.DataType;
     public string? DataAddress => _item.DataAddress;
     public SortOrder SortOrder => _item.SortOrder;
 }

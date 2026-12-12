@@ -48,7 +48,7 @@ public class DocumentArchiveProperties : OnBaseRestService, IAsyncDisposable, ID
     public DocumentType DocumentType { get => _documentType; set => SetDocumentType(value); }
 
     /// <summary>The keywords to archive with, starting from the document type's defaults.</summary>
-    public KeywordCollection KeywordCollection { get => new KeywordCollection(_core, _model.KeywordCollection); set => SetKeywordCollection(value); }
+    public KeywordCollection KeywordCollection { get => new KeywordCollection(_core, _model.KeywordCollection ??= new()); set => SetKeywordCollection(value); }
 
     /// <summary>The files added so far.</summary>
     public IReadOnlyCollection<ArchiveFile> Files => _archiveFiles.AsReadOnly();
@@ -235,7 +235,7 @@ public class ArchiveFile
     public string Extension => _extension;
     public void AddUploadPostResponse(UploadsPostResponseModel resp)
     {
-        Id = resp.Id;
+        Id = resp.Id ?? throw new InvalidOperationException("OnBase did not return an upload id.");
         _partSize = resp.FilePartSize;
         _numberOfParts = resp.NumberOfParts;        
     }

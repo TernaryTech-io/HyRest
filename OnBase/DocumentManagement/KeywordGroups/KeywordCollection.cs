@@ -140,7 +140,7 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
         => Item;
     public override string? ToJson()
         => JsonUtility.Serialize(this);
-    protected List<IKeywordGroup> SortMessyKeywords()
+    private List<IKeywordGroup> SortMessyKeywords()
     {
         lock(_lock)
         {

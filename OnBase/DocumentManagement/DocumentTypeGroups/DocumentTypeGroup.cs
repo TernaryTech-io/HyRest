@@ -5,7 +5,7 @@ namespace HyRest.OnBase.Core;
 
 public sealed class DocumentTypeGroup : OnBaseItemTypeService<OnBaseCore, DocumentTypeGroupModel>
 {
-    private List<DocumentType> _documentTypes {  get; set; }
+    private List<DocumentType>? _documentTypes {  get; set; }
     public DocumentTypeGroup(OnBaseCore core, DocumentTypeGroupModel item) : base(core, item)
     {
     }
@@ -16,13 +16,13 @@ public sealed class DocumentTypeGroup : OnBaseItemTypeService<OnBaseCore, Docume
         {
             if(_documentTypes == null)
                 Sync(_ => PopulateDocumentTypes());
-            return _documentTypes;
+            return _documentTypes ??= [];
         }
     }
     private async Task PopulateDocumentTypes()
     {
         var col = await Module.Service.GetDocumentTypesForDocumentTypeGroup(Item.Id);
-        if(col != null & col.Items.Count > 0)
+        if (col is { Items.Count: > 0 })
         {
             List<DocumentType> list = [];
             col.Items.ToList().ForEach(d => 

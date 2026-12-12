@@ -20,8 +20,8 @@ public class KeywordValueCollection : ValueCollection<KeywordValue, KeywordValue
     }
 
     /// <inheritdoc />
-    protected override KeywordValue? FromModel(KeywordValueModel? model)
-        => model is null ? null : new KeywordValue(_core, model, _handler);
+    protected override KeywordValue FromModel(KeywordValueModel model)
+        => new(_core, model, _handler);
 
     /// <inheritdoc />
     protected override KeywordValueModel ToModel(KeywordValue item)

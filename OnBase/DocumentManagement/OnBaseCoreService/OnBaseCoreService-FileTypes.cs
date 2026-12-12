@@ -36,6 +36,6 @@ public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnB
             await Cache.SetAsync(item, token, CachePrefix);
         return item;
     }
-    public Task<FileTypeModel> GetBestGuessFileType(string extension, CancellationToken token)
+    public Task<FileTypeModel?> GetBestGuessFileType(string extension, CancellationToken token)
         => Run(api => api.GetFileTypeForUpload(extension, Options.DefaultLanguage), token);
 }

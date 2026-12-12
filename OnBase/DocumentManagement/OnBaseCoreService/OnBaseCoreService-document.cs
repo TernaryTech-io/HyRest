@@ -9,6 +9,8 @@ public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnB
         => Run(api => api.GetDocumentById(id), token);
     public Task DeleteDocument(string id, CancellationToken token = default)
         => Run(api => api.DeleteDocumentById(id),token);
+    public Task<ReindexPutResponseModel?> ReindexDocument(string id, DocumentReindexPropertiesModel properties, CancellationToken token = default)
+        => Run(api => api.PutDocumentById(id, properties), token);
     public Task PatchDocumentDate(string id, DocumentPatchRequestModel documentDate, CancellationToken token = default)
         => Run(api => api.PatchDocumentById(id, documentDate), token);
     public Task PutKeywordsForDocument(string id, KeywordCollectionModel keyColl, CancellationToken token = default)

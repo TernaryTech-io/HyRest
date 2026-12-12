@@ -24,8 +24,6 @@ public class CustomQueryBuilder : DocumentQueryBuilder<CustomQuery, CustomQueryB
             throw new Exception($"Could not locate a custom query with id {id}");
         return AddItem(dt);
     }
-    public string? ToJson()
-        => JsonUtility.Serialize(this);
 }
 /// <summary>
 /// Represents the information required to execute a document type group query.
@@ -48,8 +46,6 @@ public class DocumentTypeGroupQueryBuilder : DocumentQueryBuilder<DocumentTypeGr
             throw new Exception($"Could not locate a document type group with id {id}");
         return AddItem(dt);
     }
-    public string? ToJson()
-        => JsonUtility.Serialize(this);
 }
 /// <summary>
 /// Represents the information required to execute a document type query.
@@ -72,14 +68,14 @@ public class DocumentTypeQueryBuilder : DocumentQueryBuilder<DocumentType, Docum
             throw new Exception($"Could not locate a document type with id {id}");
         return AddItem(dt);
     }
-    public string? ToJson()
-        => JsonUtility.Serialize(this);
 }
 
 public abstract class DocumentQueryBuilder<TItem, TQuery> : DocumentQueryBuilder, IDocumentQueryBuilder
     where TItem : class, IOnBaseItemTypeService
     where TQuery : class, IDocumentQueryBuilder
 {
+    private TQuery Self => (TQuery)(object)this;
+
     protected readonly OnBaseCore _core;
     private List<QueryKeyword> _queryKeywords { get; set; } = [];
     private List<DateRange> _documentDateRanges { get; set; } = [];
@@ -98,7 +94,7 @@ public abstract class DocumentQueryBuilder<TItem, TQuery> : DocumentQueryBuilder
     public TQuery AddItem(TItem item)
     {
         base.AddItem(item);
-        return this as TQuery;
+        return Self;
     }
     public abstract TQuery AddItem(long id);
     public abstract TQuery AddItem(string name);
@@ -107,7 +103,7 @@ public abstract class DocumentQueryBuilder<TItem, TQuery> : DocumentQueryBuilder
         var queryKeyword = new QueryKeyword(_core);
         keywordBuilder.Invoke(queryKeyword);
         _queryKeywords.Add(queryKeyword);
-        return this as TQuery;
+        return Self;
     }
     public override TQuery AddQueryKeyword(string keywordTypeName, object value, QueryKeywordOperator queryOperator, QueryKeywordRelation queryRelation)
     {
@@ -119,7 +115,7 @@ public abstract class DocumentQueryBuilder<TItem, TQuery> : DocumentQueryBuilder
             Relation = queryRelation,
         };
         _queryKeywords.Add(queryKeyword);
-        return this as TQuery;
+        return Self;
     }
     public override TQuery AddQueryKeyword(long keywordTypeId, object value, QueryKeywordOperator queryOperator, QueryKeywordRelation queryRelation)
     {
@@ -131,7 +127,7 @@ public abstract class DocumentQueryBuilder<TItem, TQuery> : DocumentQueryBuilder
             Relation = queryRelation,
         };
         _queryKeywords.Add(queryKeyword);
-        return this as TQuery;
+        return Self;
     }
     
     internal QueryInformationModel GetModel()
@@ -152,8 +148,9 @@ public abstract class DocumentQueryBuilder<TItem, TQuery> : DocumentQueryBuilder
     public TQuery WithMaxResults(int maxResults)
     {
         MaxResults = maxResults;
-        return this as TQuery;
+        return Self;
     }
+    /// <summary>The query as JSON, for logging and debugging.</summary>
     public string? ToJson()
         => JsonUtility.Serialize(this);
     public override async Task<DocumentQuery> CreateQueryAsync(bool includeItemCount = false, CancellationToken token = default)
@@ -183,12 +180,12 @@ public abstract class DocumentQueryBuilder<TItem, TQuery> : DocumentQueryBuilder
     public override TQuery AddDateRange(DateRange dateRange)
     {
         _documentDateRanges.Add(dateRange);
-        return this as TQuery;
+        return Self;
     }
     public override TQuery AddDateRange(DateTime start, DateTime end)
     {
         _documentDateRanges.Add(new DateRange { Start = start, End = end });
-        return this as TQuery;
+        return Self;
     }
 }
 public abstract class DocumentQueryBuilder : IDocumentQueryBuilder

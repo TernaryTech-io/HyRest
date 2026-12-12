@@ -17,7 +17,7 @@ public class Keyword : OnBaseItemService<OnBaseCore, KeywordModel>, IKeyword
     [HyRestConverter<DataTypeToStringConverter>]
     public KeywordDataType DataType => KeywordType.DataType;
     public object? this[int i] => Values.ElementAt(i).Value;
-    public object? this[object value] => Values.FirstOrDefault(v => v.Value == value || v.FormattedValue == _handler.ToString(value));
+    public object? this[object value] => Values.FirstOrDefault(v => Equals(v.Value, value) || v.FormattedValue == _handler.ToString(value));
     public string? AlphanumericValue(int index = 0) => Values.ElementAtOrDefault(index)?.AlphanumericValue;
     public long? Numeric9Value(int index = 0) => Values.ElementAtOrDefault(index)?.Numeric9Value;
     public decimal? Numeric20Value(int index = 0) => Values.ElementAtOrDefault(index)?.Numeric20Value;
@@ -39,7 +39,7 @@ public class Keyword : OnBaseItemService<OnBaseCore, KeywordModel>, IKeyword
         {
             if (_keyType == null && Item.Id != null)
                 _keyType = Module.KeywordTypes[Item.Id];
-            return _keyType;            
+            return _keyType ?? throw new InvalidOperationException($"Keyword type {Item.Id} was not found in OnBase.");
         }
     }    
     internal KeywordModel GetModel() => Item;

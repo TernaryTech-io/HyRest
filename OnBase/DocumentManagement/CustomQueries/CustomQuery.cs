@@ -26,6 +26,7 @@ public sealed class CustomQuery : OnBaseItemTypeService<OnBaseCore, CustomQueryM
             var col = await Module.Service.GetKeywordsForCustomQuery(Item.Id);
             col?.Items
                 .Select(i => Module.KeywordTypes[i.Id])
+                .OfType<KeywordType>()
                 .ToList()
                 .ForEach(i => _keywordTypes.Add(i));
         }

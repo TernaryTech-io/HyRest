@@ -9,12 +9,6 @@ public class StandAloneKeywords : EditableKeywordGroup, IModifiableKeywordRecord
     {
         
     }
-    [JsonIgnore]
-    private string? Name => null;
-    [JsonIgnore]
-    private string? SystemName => null;    
-    [JsonIgnore]
-    private long? Id => null;
     [HyRestConverter<JsonStringEnumConverter>]
     public override KeywordTypeGroupType GroupType => KeywordTypeGroupType.StandAlone;
     /// <summary>
