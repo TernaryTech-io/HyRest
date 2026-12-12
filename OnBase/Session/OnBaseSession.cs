@@ -1,60 +1,49 @@
 using HyRest.OnBase.ApiServices;
-using Microsoft.Extensions.Logging;
-using System.Reflection;
-
 
 namespace HyRest.OnBase.Session;
 
+/// <summary>The lifetime of the OnBase session, which holds the license the app consumes.</summary>
 public sealed partial class OnBaseSession : OnBaseModule<OnBaseSessionService>, IOnBaseSession
 {
     private readonly OnBaseApiClient _apiClient;
+
     internal OnBaseSession(OnBaseApp app, OnBaseSessionService service) : base(app, service)
     {
         _apiClient = (OnBaseApiClient)app.ClientFactory.ApiClient;
     }
+
     /// <summary>
-    /// Initiates the OnBase session and captures the session cookie by calling
-    /// a lightweight endpoint. Call this right after creating the client to ensure
-    /// the session is established before any document operations begin.
+    /// Starts the OnBase session and captures its cookie by calling a lightweight endpoint.
+    /// The app does this when it is created; call it again after <see cref="Disconnect"/> to reconnect.
     /// </summary>
     public Task InitiateAsync(CancellationToken token = default) => Service.InitiateSession(token);
 
-    /// <summary>
-    /// Initiates the OnBase session and captures the session cookie by calling
-    /// a lightweight endpoint. Call this right after creating the client to ensure
-    /// the session is established before any document operations begin.
-    /// </summary>
-    public void Initiate() => InitiateAsync().Wait(App.RequestTimeOut);
+    /// <inheritdoc cref="InitiateAsync"/>
+    public void Initiate() => Sync(InitiateAsync);
 
     /// <summary>
-    /// Refreshes the session cookie, extending the session lifetime by 5 minutes.
-    /// Call this every 4–5 minutes while idle to prevent the OnBase session from expiring.
+    /// Extends the session by resetting OnBase's idle timer.
+    /// Call it every few minutes while idle to keep the session from expiring.
     /// </summary>
     public Task HeartbeatAsync(CancellationToken token = default) => Service.HeartBeat(token);
-    /// <summary>
-    /// Refreshes the session cookie, extending the session lifetime by 5 minutes.
-    /// Call this every 4–5 minutes while idle to prevent the OnBase session from expiring.
-    /// </summary>
-    public void Heatbeat() => HeartbeatAsync().Wait(App.RequestTimeOut);
+
+    /// <inheritdoc cref="HeartbeatAsync"/>
+    public void Heartbeat() => Sync(HeartbeatAsync);
 
     /// <summary>
-    /// Closes the OnBase session and releases the consumed license.
-    /// Always disconnect when finished to avoid holding licenses unnecessarily.
+    /// Ends the OnBase session and releases its license.
+    /// Always disconnect when finished so licenses are not held until the session times out.
     /// </summary>
     public Task DisconnectAsync(CancellationToken token = default) => Service.Disconnect(token);
 
-    /// <summary>
-    /// Closes the OnBase session and releases the consumed license.
-    /// Always disconnect when finished to avoid holding licenses unnecessarily.
-    /// </summary>
-    public void Disconnect() => DisconnectAsync().Wait(App.RequestTimeOut);
+    /// <inheritdoc cref="DisconnectAsync"/>
+    public void Disconnect() => Sync(DisconnectAsync);
 
-    /// <summary>
-    /// Returns the Session Cookie containing the Session Id value and Expiration date.
-    /// </summary>
+    /// <summary>The session cookie, with the session id and its expiry; <see langword="null"/> when there is no session.</summary>
     public ISessionCookie? Cookie => _apiClient.SessionCookie;
-    /// <summary>
-    /// Checks for a Session Cookie and if the Session is expired.
-    /// </summary>
-    public bool IsActive => _apiClient.IsActive;    
+
+    /// <summary>Whether there is a session cookie that has not expired.</summary>
+    public bool IsActive => _apiClient.IsActive;
+
+    private void Sync(Func<CancellationToken, Task> work) => Utilities.SyncBridge.Run(work, App.RequestTimeOut);
 }

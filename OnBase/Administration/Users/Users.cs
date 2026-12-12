@@ -16,7 +16,7 @@ public class Users : OnBaseItemTypeCollectionService<OnBaseAdministration, User>
                 .ToList()
                 .ForEach(i =>
                 {
-                    _items.Add(i);
+                    Add(i);
                 });
         }
     }

@@ -3,18 +3,16 @@
 public partial class OnBaseWorkViewService : OnBaseService<IOnBaseWorkViewAPI>, IOnBaseWorkViewService
 {
     private Task<FilterCollectionModel?> _getFilters(string classId, CancellationToken token = default)
-        => Run(Api.FiltersGet(classId, Options.DefaultLanguage), token);
+        => Run(api => api.FiltersGet(classId, Options.DefaultLanguage), token);
     private Task<FilterModel?> _getFilter(string id, CancellationToken token = default)
-        => Run(Api.FiltersGet2(id, Options.DefaultLanguage), token);
+        => Run(api => api.FiltersGet2(id, Options.DefaultLanguage), token);
     public async Task<FilterCollectionModel?> GetFilters(string classId, CancellationToken token = default)
     {
         var col = await _getFilters(classId, token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else

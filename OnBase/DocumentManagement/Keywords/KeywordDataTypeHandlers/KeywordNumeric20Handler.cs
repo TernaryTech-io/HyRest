@@ -28,13 +28,7 @@ public class KeywordNumeric20Provider: KeywordDataTypeProvider
             throw new ConversionException("The converted value was null");
         if (result.Length > 20)
             throw new ConversionException("The value was over the alloted 20 character limit");
-        if (KeywordType.MaskSettings != null && KeywordType.MaskSettings.MaskString != null)
-        {
-            var mask = new OnBaseKeywordMask(KeywordType.MaskSettings.MaskString, KeywordType.MaskSettings.StaticCharacters);
-            if (!mask.TryApplyMask(result, out result))
-                return result;
-        }
-        return result;
+        return ApplyMask(result);
     }
     public static CultureInfo CreateNumericFormat()
     {

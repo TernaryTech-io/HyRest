@@ -1,47 +1,45 @@
 ﻿using HyRest.Session;
+using HyRest.Utilities;
 using System.Net;
 
 namespace HyRest;
 
+/// <summary>The HTTP client for the OnBase API server, and the view of the current OnBase session.</summary>
 public class OnBaseApiClient : IOnBaseApiClient
 {
     private readonly HttpClient _httpClient;
-    private CookieContainer _cookieContainer;
+    private readonly ISessionCookieStore _cookies;
     private readonly IOnBaseSessionAPI _api;
-    public OnBaseApiClient(HttpClient httpClient)
+
+    /// <summary>Created by <see cref="IHttpClientFactory"/> as a typed client.</summary>
+    public OnBaseApiClient(HttpClient httpClient, ISessionCookieStore cookies)
     {
         _httpClient = httpClient;
+        _cookies = cookies;
         _api = IHylandRestAPI.Get<IOnBaseSessionAPI>(_httpClient, OnBaseClientFactory.Settings);
     }
+
+    /// <inheritdoc />
     public HttpClient HttpClient => _httpClient;
-    public CookieContainer CookieContainer => _cookieContainer;
-    public SessionCookie? SessionCookie => GetSessionCookie();
-    public bool IsActive => SessionCookie != null ? !SessionCookie.Expired : false;
+
+    /// <inheritdoc />
+    public CookieContainer CookieContainer => _cookies.Current;
+
+    /// <summary>The current OnBase session cookie, or <see langword="null"/> when there is no session.</summary>
+    public SessionCookie? SessionCookie => _httpClient.BaseAddress is { } baseAddress
+        ? SessionCookieHandler.GetSessionCookie(CookieContainer, baseAddress)
+        : null;
+
+    /// <inheritdoc />
+    public bool IsActive => SessionCookie is { Expired: false };
+
+    /// <inheritdoc />
     public async Task RefreshSessionAsync()
     {
-        if (SessionCookie == null || SessionCookie.Expired)
-            await _api.InitiateSessionAsync();
+        var logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
+        if (!IsActive)
+            await ApiCall.SendAsync(() => _api.InitiateSessionAsync(), logger).ConfigureAwait(false);
         else
-            await _api.HeartbeatAsync();
+            await ApiCall.SendAsync(() => _api.HeartbeatAsync(), logger).ConfigureAwait(false);
     }
-    public IOnBaseApiClient WithCookieContainer(CookieContainer CookieContainer)
-    {
-        _cookieContainer = CookieContainer;
-        return this;
-    }
-    internal SessionCookie? GetSessionCookie()
-    {
-        if (CookieContainer != null)
-        {
-            var cookie = CookieContainer
-            .GetCookies(HttpClient.BaseAddress)
-            .FirstOrDefault(c => c.Name == "Cookie.Session.OnBase.Hyland");
-            if (cookie != null)
-                return SessionCookie.Create(cookie);            
-        }
-
-        return null;
-    }
-
 }
-

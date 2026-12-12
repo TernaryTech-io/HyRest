@@ -161,27 +161,24 @@ public abstract class DocumentQueryBuilder<TItem, TQuery> : DocumentQueryBuilder
         var resp = await _core.Service.PostDocumentQuery(GetModel(), includeItemCount, token);
         if (resp != null)
         {
-            int count = 0;
-            if (resp.AdditionalProperties.ContainsKey("hyland-item-count"))
-            {
-                var countHeader = resp.AdditionalProperties["hyland-item-count"];
-                if (countHeader is IEnumerable<string> strings && strings.Count() > 0
-                    && int.TryParse(strings.First(), out count))
-                {
-
-                }
-            }
-            return new DocumentQuery(_core, resp.Id, count);
+            return new DocumentQuery(_core, resp.Id, ReadItemCount(resp.AdditionalProperties));
         }
-        else throw new Exception("Failied to create the document query.");
+        throw new InvalidOperationException("OnBase did not return a document query.");
     }
     public override DocumentQuery CreateQuery(bool includeItemCount = false)
+        => SyncBridge.Run(ct => CreateQueryAsync(includeItemCount, ct), _core.App.RequestTimeOut);
+
+    /// <summary>Reads the <c>Hyland-Item-Count</c> response header, whatever its casing; 0 when absent.</summary>
+    internal static int ReadItemCount(IDictionary<string, object> headers)
     {
-        var dqTask = CreateQueryAsync(includeItemCount);
-        
-        if (dqTask.Wait(_core.App.RequestTimeOut) && dqTask.IsCompletedSuccessfully)
-            return dqTask.Result;
-        else throw dqTask.Exception ?? new Exception("Failed to intiate document query.");
+        var header = headers.FirstOrDefault(h => string.Equals(h.Key, "hyland-item-count", StringComparison.OrdinalIgnoreCase)).Value;
+        var value = header switch
+        {
+            IEnumerable<string> values => values.FirstOrDefault(),
+            string text => text,
+            _ => null
+        };
+        return int.TryParse(value, out int count) ? count : 0;
     }
     public override TQuery AddDateRange(DateRange dateRange)
     {

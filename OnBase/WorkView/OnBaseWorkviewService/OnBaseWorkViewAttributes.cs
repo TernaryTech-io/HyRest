@@ -3,17 +3,15 @@
 public partial class OnBaseWorkViewService : OnBaseService<IOnBaseWorkViewAPI>, IOnBaseWorkViewService
 {
     private Task<AttributeCollectionModel?> _getAttributes(string classId, CancellationToken token = default)
-        => Run(Api.Attributes(classId, Options.DefaultLanguage), token);
+        => Run(api => api.Attributes(classId, Options.DefaultLanguage), token);
 
     public async Task<AttributeCollectionModel?> GetAttributes(string classId, CancellationToken token = default)
     {
         var col = await _getAttributes(classId, token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else

@@ -1,4 +1,4 @@
-using HyRest.OnBase.ApiServices;
+﻿using HyRest.OnBase.ApiServices;
 
 namespace HyRest.OnBase.Core;
 
@@ -29,18 +29,12 @@ public sealed partial class OnBaseCore : OnBaseModule<OnBaseCoreService>, IOnBas
         KeywordTypes = new KeywordTypes(this);
         NoteTypes = new NoteTypes(this);  
     }
-    public Task<Document?> GetDocumentByIdAsync(long id)
-        => GetDocumentByIdAsync(id.ToString());
+    public Task<Document?> GetDocumentByIdAsync(long id, CancellationToken token = default)
+        => GetDocumentByIdAsync(id.ToString(), token);
     public Document? GetDocumentById(long id)
         => GetDocumentById(id.ToString());
     public Document? GetDocumentById(string id)
-    {
-        var docTask = GetDocumentByIdAsync(id);
-        if (docTask.Wait(App.RequestTimeOut) && docTask.IsCompletedSuccessfully)
-            return docTask.Result;
-        else
-            return null;
-    }
+        => Utilities.SyncBridge.Run(ct => GetDocumentByIdAsync(id, ct), App.RequestTimeOut);
     public async Task<Document?> GetDocumentByIdAsync(string id, CancellationToken token = default)
     {
         var doc = await Service.GetDocumentById(id,token);

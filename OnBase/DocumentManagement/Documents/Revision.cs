@@ -21,7 +21,7 @@ public class Revision : OnBaseItemService<OnBaseCore, RevisionModel>
         get
         {
             if (_renditions == null)
-                PopulateRenditions().Wait(Module.App.RequestTimeOut);
+                Sync(_ => PopulateRenditions());
             return _renditions ?? [];
         }
     }

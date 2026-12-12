@@ -24,14 +24,6 @@ public class KeywordAlphanumericProvider : KeywordDataTypeProvider
             if (result.Length > KeywordType.AlphanumericSettings.MaximumLength)
                 result = result.Substring(0, (int)KeywordType.AlphanumericSettings.MaximumLength);
         }
-        if(KeywordType.MaskSettings != null && KeywordType.MaskSettings.MaskString != null)
-        {
-            var mask = new OnBaseKeywordMask(KeywordType.MaskSettings.MaskString, KeywordType.MaskSettings.StaticCharacters);
-            if (!mask.TryApplyMask(result, out string masked))
-                return result;
-            else throw new ConversionException($"The KeywordType mask can not be applied to the value provided.");
-        }
-            
-        return result;
+        return ApplyMask(result);
     }
 }

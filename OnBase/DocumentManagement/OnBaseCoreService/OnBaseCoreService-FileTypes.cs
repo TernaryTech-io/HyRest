@@ -3,18 +3,16 @@
 public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnBaseCoreService
 {
     private Task<FileTypeCollectionModel?> _getFileTypes(IEnumerable<string> ids, IEnumerable<string> systemNames, CancellationToken token = default)
-        => Run(Api.GetFileTypeCollection(ids, systemNames, Options.DefaultLanguage), token);
+        => Run(api => api.GetFileTypeCollection(ids, systemNames, Options.DefaultLanguage), token);
     private Task<FileTypeModel?> _getFileType(string id, CancellationToken token = default)
-        => Run(Api.GetFileTypeById(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetFileTypeById(id, Options.DefaultLanguage), token);
     public async Task<FileTypeCollectionModel?> GetFileTypes(CancellationToken token = default)
     {
         var col = await _getFileTypes([], [], token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else
@@ -39,5 +37,5 @@ public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnB
         return item;
     }
     public Task<FileTypeModel> GetBestGuessFileType(string extension, CancellationToken token)
-        => Run(Api.GetFileTypeForUpload(extension, Options.DefaultLanguage), token);
+        => Run(api => api.GetFileTypeForUpload(extension, Options.DefaultLanguage), token);
 }

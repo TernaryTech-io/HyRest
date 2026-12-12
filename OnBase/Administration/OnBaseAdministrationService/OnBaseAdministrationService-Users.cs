@@ -5,21 +5,19 @@ namespace HyRest.OnBase.Administration;
 public partial class OnBaseAdministrationService : OnBaseService<IOnBaseAdministrationAPI>, IOnBaseAdministrationService
 {
     private Task<UserCollectionModel?> _getUsers(CancellationToken token = default)
-        => Run(Api.UsersGet(), token);
+        => Run(api => api.UsersGet(), token);
     private Task<UserCollectionModel?> _getUsers(IEnumerable<string>? ids = null, bool? serviceAccount = null, int? limit = null, 
         string? lastValue = null, bool? descendingOrder = true, CancellationToken token = default)
-        => Run(Api.UsersGet(ids,serviceAccount,limit,lastValue,descendingOrder), token);
+        => Run(api => api.UsersGet(ids,serviceAccount,limit,lastValue,descendingOrder), token);
     private Task<UserModel?> _getUser(string id, CancellationToken token = default)
-        => Run(Api.UsersGet2(id), token);
+        => Run(api => api.UsersGet2(id), token);
     public async Task<UserCollectionModel?> GetUsers(CancellationToken token = default)
     {
         var col = await _getUsers(token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else

@@ -34,7 +34,7 @@ public sealed class EditableKeyword : Keyword, IEditableKeyword
     }
     public EditableKeyword Update(object oldValue, object newValue)
     {
-        Values.Update(oldValue, newValue);
+        Values.Update(oldValue, newValue, _keywordGroupMember);
         return this;
     }
     public EditableKeyword Remove(object oldValue)

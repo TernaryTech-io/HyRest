@@ -15,7 +15,7 @@ public sealed class DocumentTypeGroup : OnBaseItemTypeService<OnBaseCore, Docume
         get
         {
             if(_documentTypes == null)
-                PopulateDocumentTypes().Wait(Module.App.RequestTimeOut);
+                Sync(_ => PopulateDocumentTypes());
             return _documentTypes;
         }
     }

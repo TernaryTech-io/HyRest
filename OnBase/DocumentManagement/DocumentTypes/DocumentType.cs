@@ -48,24 +48,18 @@ public sealed class DocumentType : OnBaseItemTypeService<OnBaseCore, DocumentTyp
         get
         {
             if (_keywordTypeCollection == null)
-                PopulateKeywordTypes().Wait(Module.App.RequestTimeOut);
+                Sync(_ => PopulateKeywordTypes());
             return _keywordTypeCollection;
         }
     }    
     public KeywordCollection GetDefaultKeywords()
-    {
-        var task = GetDefaultKeywordsAsync();
-        if (task.Wait(Module.App.RequestTimeOut) && task.IsCompletedSuccessfully)
-            return task.Result;
-        else
-            throw task.Exception?.InnerException ?? task.Exception ?? new Exception("Failed to retrieve default keywords");
-    }
+        => Sync(GetDefaultKeywordsAsync);
     public async Task<KeywordCollection> GetDefaultKeywordsAsync(CancellationToken token = default)
     {
         var model = await Module.Service.GetDefaultKeywordsForDocumentType(Item.Id, token);
         if (model != null)
             return new KeywordCollection(Module, model);
-        throw new Exception("Could not retrieve the default keywords for this document type.");
+        throw new InvalidOperationException($"OnBase returned no default keywords for document type {Id}.");
     }
 
     public DocumentArchiveProperties CreateNewDocumentArchiveProperties()

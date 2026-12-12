@@ -3,18 +3,16 @@
 public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnBaseCoreService
 {
     private Task<DocumentTypeCollectionModel?> _getDocumentTypes(IEnumerable<string> ids, IEnumerable<string> systemNames, CancellationToken token = default)
-        => Run(Api.GetDocumentTypeCollection(ids, systemNames, Options.DefaultLanguage), token);
+        => Run(api => api.GetDocumentTypeCollection(ids, systemNames, Options.DefaultLanguage), token);
     private Task<DocumentTypeModel?> _getDocumentType(string id, CancellationToken token = default)
-        => Run(Api.GetDocumentTypeById(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetDocumentTypeById(id, Options.DefaultLanguage), token);
     public async Task<DocumentTypeCollectionModel?> GetDocumentTypes(CancellationToken token = default)
     {
         var col = await _getDocumentTypes([], [], token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else
@@ -39,7 +37,7 @@ public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnB
         return item;
     }
     public Task<KeywordTypeGroupCollectionModel?> GetKeywordTypeGroupsForDocumentType(string id, CancellationToken token = default)
-        => Run(Api.GetKeywordTypeGroupCollectionForDocumentType(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetKeywordTypeGroupCollectionForDocumentType(id, Options.DefaultLanguage), token);
     public Task<KeywordCollectionModel?> GetDefaultKeywordsForDocumentType(string id, CancellationToken token)
-        => Run(Api.GetDefaultKeywordCollectionForDocumentType(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetDefaultKeywordCollectionForDocumentType(id, Options.DefaultLanguage), token);
 }

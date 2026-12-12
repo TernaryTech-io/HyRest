@@ -3,18 +3,16 @@
 public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnBaseCoreService
 {
     private Task<NoteTypeCollectionModel?> _getNoteTypes(IEnumerable<string> ids, CancellationToken token = default)
-        => Run(Api.GetNoteTypeCollection(ids,  Options.DefaultLanguage), token);
+        => Run(api => api.GetNoteTypeCollection(ids,  Options.DefaultLanguage), token);
     private Task<NoteTypeModel?> _getNoteType(string id, CancellationToken token = default)
-        => Run(Api.GetNoteTypeById(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetNoteTypeById(id, Options.DefaultLanguage), token);
     public async Task<NoteTypeCollectionModel?> GetNoteTypes(CancellationToken token = default)
     {
         var col = await _getNoteTypes([], token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else

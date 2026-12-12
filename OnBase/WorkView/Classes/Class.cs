@@ -23,7 +23,7 @@ public class Class : OnBaseItemTypeService<OnBaseWorkView, ClassModel>
         get
         {
             if(_attributes.Count == 0)
-                GetClassAttributes().Wait(Module.App.RequestTimeOut);
+                Sync(_ => GetClassAttributes());
             return _attributes.AsReadOnly();
         }
     }    
@@ -32,7 +32,7 @@ public class Class : OnBaseItemTypeService<OnBaseWorkView, ClassModel>
         get
         {
             if (_accessRights == null)
-                GetAccessRights().Wait(Module.App.RequestTimeOut);
+                Sync(_ => GetAccessRights());
             return _accessRights;
         }
     }

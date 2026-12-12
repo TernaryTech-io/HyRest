@@ -7,21 +7,16 @@ public sealed class FileTypes : OnBaseItemTypeCollectionService<OnBaseCore, File
     {
         
     }
+    /// <summary>The file type OnBase considers the best match for a file extension, or <see langword="null"/> if none fits.</summary>
+    /// <param name="extension">The extension, with or without the leading dot.</param>
     public FileType? BestGuess(string extension)
-    {
-        var task = BestGuessAsync(extension);
-        task.Wait(Module.App.RequestTimeOut);
-        if (task.IsCompletedSuccessfully)
-            return Module.FileTypes.Find(task.Result.Id);
-        else
-            return null;
-    }
+        => Sync(ct => BestGuessAsync(extension, ct));
+
+    /// <inheritdoc cref="BestGuess"/>
     public async Task<FileType?> BestGuessAsync(string extension, CancellationToken token = default)
     {
-        var model = await Module.Service.GetBestGuessFileType(extension, token);
-        if (model != null)
-            return Module.FileTypes[model.Id];
-        return null;
+        var model = await Module.Service.GetBestGuessFileType(extension.TrimStart('.'), token).ConfigureAwait(false);
+        return model?.Id is { } id ? await FindAsync(id, token).ConfigureAwait(false) : null;
     }
     protected override async Task GetCollection(CancellationToken token = default)
     {

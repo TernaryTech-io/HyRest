@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+﻿using HyRest.Utilities;
 
 namespace HyRest.Hyland.IdentityAdministration;
 
@@ -7,7 +7,7 @@ public class IdentityAdmin : IdentityAdminBase<IdentityAdminService>, IIdentityA
     private Tenant? _tenant { get; set; }
     public IdentityAdmin(HylandIdentity app, IdentityAdminService service) : base(app, service)
     {
-        GetFirstTenant().Wait();
+        SyncBridge.Run(_ => GetFirstTenant(), TimeSpan.FromSeconds(App.ClientOptions.RequestTimeOut));
     }
     public HylandIdentity App { get => (HylandIdentity)base.App; }
     internal Tenant? Tenant
@@ -15,7 +15,7 @@ public class IdentityAdmin : IdentityAdminBase<IdentityAdminService>, IIdentityA
         get
         {
             if (_tenant == null)
-                GetFirstTenant().Wait();
+                SyncBridge.Run(_ => GetFirstTenant(), TimeSpan.FromSeconds(App.ClientOptions.RequestTimeOut));
             return _tenant;
         }
     }
@@ -33,14 +33,7 @@ public class IdentityAdmin : IdentityAdminBase<IdentityAdminService>, IIdentityA
     {
         if (_tenant == null)
             throw new Exception("No Tenant is loaded.");
-        var model = props.ToModel();
-        var json = JsonSerializer.Serialize(model, new JsonSerializerOptions { WriteIndented = true});
-        Console.WriteLine(json);
-        var client = Service.CreateClientAsync(_tenant.Id, model);
-        client.Wait(TimeSpan.FromSeconds(App.ClientOptions.RequestTimeOut));
-        if (client.IsFaulted || client.IsCanceled)
-            throw client.Exception ?? new Exception("Failed to create client");
-        return client.Result;
+        return await Service.CreateClientAsync(_tenant.Id, props.ToModel());
     }
     public async Task<Tenant> AddOrModifyTenant(CreateModifyTenant tenant)
     {

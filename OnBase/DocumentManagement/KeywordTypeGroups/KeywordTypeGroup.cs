@@ -64,7 +64,7 @@ public abstract class KeywordTypeGroup: OnBaseItemTypeService<OnBaseCore, Keywor
         get
         {
             if (StorageType != KeywordTypeGroupType.StandAlone)
-                PopulateKeywordTypes().Wait(Module.App.RequestTimeOut);
+                Sync(_ => PopulateKeywordTypes());
             return _keywordTypes;
         }
     }

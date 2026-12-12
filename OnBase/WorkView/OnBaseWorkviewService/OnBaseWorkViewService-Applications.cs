@@ -6,16 +6,14 @@ namespace HyRest.OnBase.ApiServices;
 public partial class OnBaseWorkViewService : OnBaseService<IOnBaseWorkViewAPI>, IOnBaseWorkViewService
 {
     public Task<ApplicationCollectionModel?> _getApplications(CancellationToken token = default)
-        => Run(Api.Applications(Options.DefaultLanguage), token);
+        => Run(api => api.Applications(Options.DefaultLanguage), token);
     public async Task<ApplicationCollectionModel?> GetApplications(CancellationToken token = default)
     {
         var col = await _getApplications(token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else

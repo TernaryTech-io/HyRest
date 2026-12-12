@@ -10,11 +10,11 @@ public sealed class DocumentLocks : OnBaseBaseCollectionService<OnBaseCore, Docu
         _doc = doc;
     }
     public void CreateDocumentLock(LockType lockType)
-        => CreateDocumentLockAsync(lockType).Wait(Module.App.RequestTimeOut);
+        => Sync(_ => CreateDocumentLockAsync(lockType));
     public Task CreateDocumentLockAsync(LockType lockType, CancellationToken token = default)
         => Module.Service.CreateDocumentLock(_doc.Id, lockType, token);
     public void DeleteDocumentLock(LockType lockType)
-        => DeleteDocumentLockAsync(lockType).Wait(Module.App.RequestTimeOut);
+        => Sync(_ => DeleteDocumentLockAsync(lockType));
     public Task DeleteDocumentLockAsync(LockType lockType, CancellationToken token = default)
         => Module.Service.DeleteDocumentLock(_doc.Id, lockType, token);
     public async Task GetLocks(CancellationToken token = default)

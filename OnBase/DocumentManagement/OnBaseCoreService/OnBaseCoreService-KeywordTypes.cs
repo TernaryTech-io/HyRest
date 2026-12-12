@@ -3,18 +3,16 @@
 public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnBaseCoreService
 {
     private Task<KeywordTypeCollectionModel?> _getKeywordTypes(IEnumerable<string> ids, IEnumerable<string> systemNames, CancellationToken token = default)
-        => Run(Api.GetKeywordTypeCollection(ids, systemNames, Options.DefaultLanguage), token);
+        => Run(api => api.GetKeywordTypeCollection(ids, systemNames, Options.DefaultLanguage), token);
     private Task<KeywordTypeModel?> _getKeywordType(string id, CancellationToken token = default)
-        => Run(Api.GetKeywordTypeById(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetKeywordTypeById(id, Options.DefaultLanguage), token);
     public async Task<KeywordTypeCollectionModel?> GetKeywordTypes(CancellationToken token = default)
     {
         var col = await _getKeywordTypes([], [], token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
-                await Cache.SetAsync(i, token);
-            });
+            foreach (var i in col.Items)
+                await Cache.SetAsync(i, token, CachePrefix);
             return col;
         }
         else
@@ -35,7 +33,7 @@ public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnB
                 item = col.Items.FirstOrDefault();
         }
         if (item != null)
-            await Cache.SetAsync(item);
+            await Cache.SetAsync(item, token, CachePrefix);
         return item;
     }
 }
