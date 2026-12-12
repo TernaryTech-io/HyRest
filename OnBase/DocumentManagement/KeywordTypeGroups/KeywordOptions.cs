@@ -2,6 +2,7 @@
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>Which keyword types a document type requires or makes read-only.</summary>
 public class KeywordOptions : OnBaseRestService
 {
     private readonly KeywordOptionsModel _model;
@@ -9,6 +10,7 @@ public class KeywordOptions : OnBaseRestService
     private List<KeywordType> _requiredArchival { get; set; } = [];
     private List<KeywordType> _requiredRetreival { get; set; } = [];
     private List<KeywordType> _readonly { get; set; } = [];
+    /// <summary>Wraps keyword options OnBase returned.</summary>
     public KeywordOptions(OnBaseCore core, KeywordOptionsModel item) : base(core)
     {
         _model = item;
@@ -52,6 +54,7 @@ public class KeywordOptions : OnBaseRestService
         }
     }
 
+    /// <summary>Fetches the keyword types required to archive.</summary>
     public void PopulateRequiredForArchival()
     {
         foreach(var item in _model.RequiredForArchivalKeywordTypeIds)
@@ -61,6 +64,7 @@ public class KeywordOptions : OnBaseRestService
                 _requiredArchival.Add(kt);
         }
     }
+    /// <summary>Fetches the keyword types required to retrieve.</summary>
     public void PopulateRequiredForRetrieval()
     {
         foreach (var item in _model.RequiredForRetrievalKeywordTypeIds)
@@ -70,6 +74,7 @@ public class KeywordOptions : OnBaseRestService
                 _requiredRetreival.Add(kt);
         }
     }
+    /// <summary>Fetches the read-only keyword types.</summary>
     public void PopulateReadOnly()
     {
         foreach (var item in _model.ReadOnlyKeywordTypeIds)
@@ -79,6 +84,7 @@ public class KeywordOptions : OnBaseRestService
                 _readonly.Add(kt);
         }
     }
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

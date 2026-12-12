@@ -13,6 +13,7 @@ public class AttributeTextProvider : AttributeDataTypeProvider
     {
         
     }
+    /// <inheritdoc />
     public override string? Parse(object? value)
         => ToString(value);
 }

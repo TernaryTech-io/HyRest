@@ -3,28 +3,37 @@ using System.Text.Json.Serialization;
 
 namespace HyRest;
 
+/// <summary>The values HyRest sends to Identity Server to get an access token. Use the derived types, or the <c>Create…Credentials</c> factory methods.</summary>
 public class AuthenticationCredentials : IAuthenticationCredentials
 {
+    /// <summary>The OAuth grant type to request.</summary>
     [JsonPropertyName("grant_type")]
     public virtual GrantType GrantType { get; set; }
 
+    /// <summary>The scopes to request.</summary>
     [JsonPropertyName("scope")]
     public virtual List<Scope> Scopes { get; set; } = [];
 
+    /// <summary>The Identity Server client id.</summary>
     [JsonPropertyName("client_id")]
     public string? ClientId { get; set; }
 
+    /// <summary>The Identity Server client secret.</summary>
     [JsonPropertyName("client_secret")]
     public string? ClientSecret { get; set; }
 
+    /// <summary>The OnBase user name, for password sign-in.</summary>
     [JsonPropertyName("username")]
     public virtual string? Username { get; set; }
 
+    /// <summary>The OnBase password, for password sign-in.</summary>
     [JsonPropertyName("password")]
     public virtual string? Password { get;  set; }
 
+    /// <summary>The Identity Server tenant, when the grant requires one.</summary>
     [JsonPropertyName("tenant")]
     public virtual string? Tenant { get; set; }
+    /// <summary>The token request body; empty values are left out.</summary>
     public FormUrlEncodedContent ToBody()
     {
         var dict = new Dictionary<string, string>();
@@ -43,6 +52,7 @@ public class AuthenticationCredentials : IAuthenticationCredentials
             dict["password"] = Password;
         return new FormUrlEncodedContent(dict);
     }
+    /// <summary>Client credentials with the SCIM read and write scopes.</summary>
     public static SCIMCredentials CreateSCIMCredentials(string clientId, string clientSecret)
     {
         return new SCIMCredentials()
@@ -51,6 +61,7 @@ public class AuthenticationCredentials : IAuthenticationCredentials
             ClientSecret = clientSecret
         };
     }
+    /// <summary>Client credentials with the read-only SCIM scope.</summary>
     public static ReadOnlySCIMCredentials CreateReadOnlySCIMCredentials(string clientId, string clientSecret)
     {
         return new ReadOnlySCIMCredentials()
@@ -59,6 +70,7 @@ public class AuthenticationCredentials : IAuthenticationCredentials
             ClientSecret = clientSecret
         };
     }
+    /// <summary>Client credentials for the Identity Server administration API.</summary>
     public static IdentityAdminCredentials CreateIdentityAdminCredentials(string clientId, string clientSecret)
     {
         return new IdentityAdminCredentials()

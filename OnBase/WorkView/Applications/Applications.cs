@@ -7,6 +7,7 @@ public class Applications : OnBaseItemTypeCollectionService<OnBaseWorkView, Appl
     {
 
     }
+    /// <inheritdoc />
     protected override async Task GetCollection(CancellationToken token = default)
     {
         var col = await Module.Service.GetApplications(token);
@@ -15,6 +16,7 @@ public class Applications : OnBaseItemTypeCollectionService<OnBaseWorkView, Appl
                 .ToList()
                 .ForEach(i => Add(i));
     }
+    /// <inheritdoc />
     protected override async Task<Application?> GetOne(string id, CancellationToken token = default)
     {
         var model = await Module.Service.GetApplication(id, token);

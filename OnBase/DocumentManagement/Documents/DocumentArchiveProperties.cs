@@ -201,12 +201,14 @@ public class DocumentArchiveProperties : OnBaseRestService, IAsyncDisposable, ID
         => JsonUtility.Serialize(this);
 }
 
+/// <summary>A file to archive, held in memory and uploaded in the part size OnBase asks for.</summary>
 public class ArchiveFile
 {
     private int _numberOfParts { get; set; }
     private int _partSize { get; set; }
     private byte[] _bytes { get; set; }
     private string _extension { get; set; }
+    /// <summary>Reads a file from disk; the extension comes from the path.</summary>
     public ArchiveFile(string filePath)
     {
         if (!File.Exists(filePath))
@@ -214,6 +216,7 @@ public class ArchiveFile
         _bytes = File.ReadAllBytes(filePath);
         _extension = Path.GetExtension(filePath).Replace(".", "");
     }
+    /// <summary>Reads a stream to its end.</summary>
     public ArchiveFile(Stream stream, string fileExtension)
     {
         _extension = fileExtension;
@@ -223,22 +226,30 @@ public class ArchiveFile
             _bytes = memoryStream.ToArray();
         }
     }
+    /// <summary>Uses bytes already in memory.</summary>
     public ArchiveFile(byte[] bytes, string fileExtension)
     {
         _extension = fileExtension;
         _bytes = bytes;
     }
+    /// <summary>The upload id OnBase assigned; empty until the upload is staged.</summary>
     public string Id { get; set; } = string.Empty;
+    /// <summary>How many parts OnBase expects.</summary>
     public int NumberOfParts => _numberOfParts;
+    /// <summary>The part size OnBase asked for, in bytes.</summary>
     public int PartSize => _partSize;
+    /// <summary>The file's contents.</summary>
     public byte[] Bytes => _bytes;
+    /// <summary>The file extension, without the dot.</summary>
     public string Extension => _extension;
+    /// <summary>Records the upload id and part layout OnBase returned.</summary>
     public void AddUploadPostResponse(UploadsPostResponseModel resp)
     {
         Id = resp.Id ?? throw new InvalidOperationException("OnBase did not return an upload id.");
         _partSize = resp.FilePartSize;
         _numberOfParts = resp.NumberOfParts;        
     }
+    /// <summary>The request that stages the upload.</summary>
     public UploadPostRequestModel CreateUploadRequest()
     {
         return new UploadPostRequestModel

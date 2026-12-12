@@ -12,6 +12,7 @@ public class AttributeIntegerHandler : AttributeDataTypeProvider
     {
 
     }
+    /// <inheritdoc />
     public override long? ToLong(object? value)
     {
         if (value == null)
@@ -19,6 +20,7 @@ public class AttributeIntegerHandler : AttributeDataTypeProvider
         var str = value?.ToString() ?? string.Empty;
         return base.ToLong(value);
     }
+    /// <inheritdoc />
     public override object? Parse(object? value)
         => ToLong(value);
 }

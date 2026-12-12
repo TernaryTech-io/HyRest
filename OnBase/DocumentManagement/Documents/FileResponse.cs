@@ -7,13 +7,19 @@ using HyRest.FileTypeMapping;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>A document's content as OnBase returned it. Dispose it to release the stream.</summary>
 public partial class FileResponse : IDisposable
 {
+    /// <summary>Wraps the response.</summary>
     public FileResponse(IApiResponse<Stream> apiResponse) => _apiResponse = apiResponse;
     private IApiResponse<Stream> _apiResponse { get; set; }
+    /// <summary>Whether OnBase returned only part of the content (206 Partial Content).</summary>
     public bool IsPartial => StatusCode == HttpStatusCode.PartialContent;
+    /// <summary>The error, if the request failed.</summary>
     public Exception? Error => _apiResponse.Error;
+    /// <summary>Whether the request succeeded.</summary>
     public bool IsSuccessful { get => _apiResponse.IsSuccessful; }
+    /// <summary>The file extension for the content's MIME type, if known.</summary>
     public string? Extension
     {
         get
@@ -23,6 +29,7 @@ public partial class FileResponse : IDisposable
             return null;
         }
     }
+    /// <summary>The content's MIME type.</summary>
     public string? MimeType
     {
         get
@@ -41,11 +48,15 @@ public partial class FileResponse : IDisposable
             return null;
         }
     }
+    /// <summary>The content stream.</summary>
     public Stream? Content => _apiResponse.Content;
+    /// <summary>The response headers.</summary>
     [JsonIgnore]
     public HttpResponseHeaders? Headers => _apiResponse.Headers;
+    /// <summary>The content headers.</summary>
     [JsonIgnore]
     public HttpContentHeaders? ContentHeader => _apiResponse.ContentHeaders;
+    /// <summary>The HTTP status code.</summary>
     [JsonIgnore]
     public HttpStatusCode? StatusCode => _apiResponse.StatusCode;
 
@@ -109,10 +120,12 @@ public partial class FileResponse : IDisposable
         return filePath;
     }
 
+    /// <summary>Disposes the response and its stream.</summary>
     public void Dispose()
     {
         Content?.Dispose();
     }
+    /// <summary>The response metadata as JSON.</summary>
     public string? ToJson()
         => JsonUtility.Serialize(this);
 }

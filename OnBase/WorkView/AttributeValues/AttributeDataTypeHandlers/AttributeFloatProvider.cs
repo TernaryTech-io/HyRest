@@ -7,6 +7,7 @@ public class AttributeFloatProvider : AttributeDataTypeProvider
     {
 
     }
+    /// <inheritdoc />
     public override object? Parse(object? value)
         => ToDouble(value);
 }

@@ -3,12 +3,15 @@ using System.Text.Json.Serialization;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>A document type group.</summary>
 public sealed class DocumentTypeGroup : OnBaseItemTypeService<OnBaseCore, DocumentTypeGroupModel>
 {
     private List<DocumentType>? _documentTypes {  get; set; }
+    /// <summary>Wraps a document type group OnBase returned.</summary>
     public DocumentTypeGroup(OnBaseCore core, DocumentTypeGroupModel item) : base(core, item)
     {
     }
+    /// <summary>The group's document types, fetched on first use; empty if OnBase returns none.</summary>
     [JsonIgnore] 
     public IReadOnlyList<DocumentType> DocumentTypes
     {
@@ -34,6 +37,7 @@ public sealed class DocumentTypeGroup : OnBaseItemTypeService<OnBaseCore, Docume
             _documentTypes = list;
         }        
     }
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

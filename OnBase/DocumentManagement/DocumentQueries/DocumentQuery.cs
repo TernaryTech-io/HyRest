@@ -2,6 +2,10 @@
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>
+/// A document query OnBase has created and holds on the server. Read its results page by page.
+/// </summary>
+/// <remarks>Create one with a builder from <see cref="OnBaseCore.CreateDocumentQueryBuilder{TQuery}"/>.</remarks>
 public class DocumentQuery : OnBaseRestService
 {
     private OnBaseCore _core => (OnBaseCore)Module;
@@ -40,6 +44,7 @@ public class DocumentQuery : OnBaseRestService
     }
     /// <summary>Runs the query and returns its results.</summary>
     public IReadOnlyCollection<DocumentResult> GetResults() => Sync(GetResultsAsync);
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

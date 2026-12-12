@@ -10,8 +10,10 @@ public class AttributeFormattedTextProvider : AttributeDataTypeProvider
     {
         
     }
+    /// <inheritdoc />
     public override string? Parse(object? value)
         => ToString(value);
+    /// <inheritdoc />
     public override string ToString(object? value)
     {
         if (value == null)

@@ -98,6 +98,7 @@ public sealed class CurrencyFormat : OnBaseItemTypeService<OnBaseCore, CurrencyF
                 return hasWhitespace ? 9 : 1; // -$ n or -$n
         }
     }
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

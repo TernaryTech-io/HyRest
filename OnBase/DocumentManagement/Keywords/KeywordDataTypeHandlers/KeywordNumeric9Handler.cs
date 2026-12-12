@@ -3,13 +3,16 @@ using Ternary.Data.Conversion;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>Converts values for Numeric 9 (whole number) keyword types.</summary>
 public class KeywordNumeric9Provider : KeywordDataTypeProvider
 {
+    /// <summary>Creates a converter for <paramref name="keywordType"/>.</summary>
     public KeywordNumeric9Provider(KeywordType keywordType, string formatString = "{0:#}", IFormatProvider? optionalFormatProvider = null)
         : base(keywordType, formatString, optionalFormatProvider ?? CreateNumericFormat())
     {
 
     }
+    /// <inheritdoc />
     public override long? ToLong(object? value)
     {
         if (value == null)
@@ -19,6 +22,7 @@ public class KeywordNumeric9Provider : KeywordDataTypeProvider
             throw new ConversionException("The value was over the alloted 9 character limit");
         return base.ToLong(value);
     }
+    /// <inheritdoc />
     public override string? ToString(object? value)
     {
         if (value == null)
@@ -30,6 +34,7 @@ public class KeywordNumeric9Provider : KeywordDataTypeProvider
             throw new ConversionException("The value was over the alloted 9 character limit");
         return ApplyMask(result);
     }
+    /// <summary>The invariant number format OnBase uses for numeric values.</summary>
     public static CultureInfo CreateNumericFormat()
     {
         var culture = (CultureInfo)CultureInfo.CurrentCulture.Clone();
@@ -40,6 +45,7 @@ public class KeywordNumeric9Provider : KeywordDataTypeProvider
         culture.NumberFormat = nfi;
         return culture;
     }
+    /// <inheritdoc />
     public override object? Parse(object? value)
         => ToLong(value);
 }

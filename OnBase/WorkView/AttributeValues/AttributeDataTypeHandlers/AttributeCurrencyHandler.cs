@@ -9,6 +9,7 @@ public class AttributeCurrencyProvider : AttributeDataTypeProvider
     {
 
     }
+    /// <inheritdoc />
     public override object? Parse(object? value)
         => ToDecimal(value);
 }

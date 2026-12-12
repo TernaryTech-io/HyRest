@@ -3,9 +3,11 @@ using Ternary.Data.Conversion.Providers;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>Converts keyword values to and from a keyword type's data type, applying its mask and length limits.</summary>
 public abstract class KeywordDataTypeProvider : DataTypeConversionProvider
 {
     private readonly KeywordType _keywordType;
+    /// <summary>Creates a converter for <paramref name="keywordType"/>.</summary>
     public KeywordDataTypeProvider(KeywordType keywordType, 
         string formatString = "{0}",
         IFormatProvider? optionalProvider = null,

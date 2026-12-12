@@ -142,6 +142,7 @@ public struct AttributeDataType : IEquatable<AttributeDataType>
         else
             return false;
     }
+    /// <inheritdoc />
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
         if (obj is AttributeDataType kdt)
@@ -153,11 +154,13 @@ public struct AttributeDataType : IEquatable<AttributeDataType>
         else
             return false;
     }
+    /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(DataType, CommonType);
     public static bool operator ==(AttributeDataType left, AttributeDataType right) => left.Equals(right);
     public static bool operator !=(AttributeDataType left, AttributeDataType right) => !left.Equals(right);
     public static bool operator ==(AttributeDataType left, object right) => left.Equals(right);
     public static bool operator !=(AttributeDataType left, object right) => !left.Equals(right);
+    /// <inheritdoc />
     public override string ToString()
     {
         return DataType.ToString();

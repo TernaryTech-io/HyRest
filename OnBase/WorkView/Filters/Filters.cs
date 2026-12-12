@@ -6,6 +6,7 @@ public class Filters : OnBaseItemTypeCollectionService<OnBaseWorkView, Filter>
     {
 
     }
+    /// <inheritdoc />
     protected override async Task GetCollection(CancellationToken token = default)
     {
         foreach (var cls in Module.Classes.ToList())
@@ -17,6 +18,7 @@ public class Filters : OnBaseItemTypeCollectionService<OnBaseWorkView, Filter>
                     .ForEach(i => Add(i));
         }
     }
+    /// <inheritdoc />
     protected override async Task<Filter?> GetOne(string id, CancellationToken token = default)
     {
         var model = await Module.Service.GetFilter(id, token);

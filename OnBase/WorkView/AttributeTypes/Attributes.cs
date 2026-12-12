@@ -10,6 +10,7 @@ public class Attributes : OnBaseItemTypeCollectionService<OnBaseWorkView, Attrib
         
     }
 
+    /// <inheritdoc />
     protected override async Task GetCollection(CancellationToken token = default)
     {
         foreach (var app in Module.Classes.ToList())
@@ -21,6 +22,7 @@ public class Attributes : OnBaseItemTypeCollectionService<OnBaseWorkView, Attrib
                     .ForEach(i => Add(i));
         }
     }
+    /// <inheritdoc />
     protected override async Task<Attribute?> GetOne(string id, CancellationToken token = default)
     {
         foreach (var cls in Module.Classes.ToList())

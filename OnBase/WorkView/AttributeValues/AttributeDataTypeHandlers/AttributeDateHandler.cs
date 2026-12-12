@@ -13,6 +13,7 @@ public class AttributeDateProvider : AttributeDataTypeProvider
     {
 
     }
+    /// <inheritdoc />
     public override object? Parse(object? value)
         => ToDateOnly(value);
 }

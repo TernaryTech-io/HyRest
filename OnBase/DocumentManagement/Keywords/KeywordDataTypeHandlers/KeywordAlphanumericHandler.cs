@@ -1,15 +1,19 @@
 ﻿namespace HyRest.OnBase.Core;
 
+/// <summary>Converts values for text keyword types.</summary>
 public class KeywordAlphanumericProvider : KeywordDataTypeProvider
 {
+    /// <summary>Creates a converter for <paramref name="keywordType"/>.</summary>
     public KeywordAlphanumericProvider(KeywordType keywordType, string formatString = "{0}", bool trimValues = true,
         IFormatProvider? optionalFormatProvider = null)
         : base(keywordType, formatString, optionalFormatProvider)
     {
         
     }
+    /// <inheritdoc />
     public override string? Parse(object? value)
         => ToString(value);
+    /// <inheritdoc />
     public override string? ToString(object? value)
     {
         if (value == null)

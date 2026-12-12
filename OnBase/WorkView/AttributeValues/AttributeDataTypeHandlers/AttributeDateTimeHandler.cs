@@ -7,6 +7,7 @@ public class AttributeDateTimeProvider : AttributeDataTypeProvider
     {
 
     }
+    /// <inheritdoc />
     public override object? Parse(object? value)
         => ToDateTime(value);
 }

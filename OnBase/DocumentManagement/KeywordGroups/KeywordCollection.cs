@@ -3,6 +3,10 @@ using HyRest.Utilities;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>
+/// All the keywords on a document, sorted into standalone keywords, single-instance groups and multi-instance records.
+/// </summary>
+/// <remarks>Change keywords here, then save with <see cref="Document.UpdateKeywords"/>.</remarks>
 public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCollectionModel>
 {
     private object _lock = new object();
@@ -15,16 +19,22 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
     private SortedMultiInstanceCollections _multiInstanceGroups
         => new SortedMultiInstanceCollections(_groups.Where(g => g is MultiInstanceKeywordGroup)
             .Select(g => (MultiInstanceKeywordGroup)g).ToList());
+    /// <summary>Wraps a keyword collection OnBase returned.</summary>
     public KeywordCollection(OnBaseCore core, KeywordCollectionModel collection)
         : base(core, collection)
     {
         
     }
+    /// <summary>The guid OnBase uses to protect restricted keyword values; sent back unchanged when saving.</summary>
     public Guid KeywordGuid => Item.KeywordGuid != null ? Guid.Parse(Item.KeywordGuid) : Guid.Empty;
+    /// <summary>The keywords that belong to no group.</summary>
     public StandAloneKeywords StandAloneKeywords => _standAloneKeywords;
+    /// <summary>The single-instance keyword groups.</summary>
     public SingleInstanceGroupCollection SingleInstanceGroups => _singleInstanceGroups;
+    /// <summary>The multi-instance keyword groups, each with its records.</summary>
     public SortedMultiInstanceCollections MultiInstanceGroups => _multiInstanceGroups;
 
+    /// <summary>Creates a record of a multi-instance group, by name; pass <paramref name="instanceId"/> to replace an existing record.</summary>
     public EditableMultiInstanceRecord CreateEditableMultiInstanceRecord(string name, string? instanceId = null)
     {
         
@@ -71,6 +81,7 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
             return new EditableMultiInstanceRecord(Module, model);
         }
     }    
+    /// <summary>Creates a single-instance group to fill, by name.</summary>
     public EditableSingleInstanceRecord CreateEditableSingleInstanceRecord(string name)
     {
         var groupType = Module.KeywordTypeGroups.Find(name);
@@ -78,6 +89,7 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
             throw new Exception($"Could not find keyword group type {name}.");
         return CreateEditableSingleInstanceRecord(groupType.Id);
     }
+    /// <summary>Creates a single-instance group to fill, by keyword type group id.</summary>
     public EditableSingleInstanceRecord CreateEditableSingleInstanceRecord(long typeId)
     {
         lock(_lock)
@@ -88,6 +100,7 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
             return new EditableSingleInstanceRecord(Module, record);
         }
     }
+    /// <summary>Creates an empty standalone keyword, by keyword type name.</summary>
     public EditableKeyword CreateEditableKeyword(string name)
     {
         var keyType = Module.KeywordTypes.Find(name);
@@ -95,6 +108,7 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
             throw new Exception($"Could not find keyword type {name}.");
         return CreateEditableKeyword(keyType.Id);
     }
+    /// <summary>Creates an empty standalone keyword, by keyword type id.</summary>
     public EditableKeyword CreateEditableKeyword(long typeId)
     {
         lock(_lock)
@@ -114,6 +128,7 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
             return new EditableKeyword(Module, key, false);
         }
     }
+    /// <summary>Removes the records of a multi-instance group.</summary>
     public void RemoveMultiInstanceRecord(long groupId)
     {
         lock(_lock)
@@ -125,6 +140,7 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
             Item.Items.Remove(existing);
         }
     }
+    /// <summary>Removes one multi-instance record.</summary>
     public void RemoveMultiInstanceRecord(string instanceId)
     {
         lock(_lock)
@@ -138,6 +154,7 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
     }
     internal KeywordCollectionModel GetModel()
         => Item;
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
     private List<IKeywordGroup> SortMessyKeywords()
@@ -169,9 +186,13 @@ public sealed class KeywordCollection : OnBaseBaseService<OnBaseCore, KeywordCol
     }
 }
 
+/// <summary>How a keyword type group stores its keywords.</summary>
 public enum KeywordTypeGroupType
 {
+    /// <summary>Many records of the same keywords per document.</summary>
     MultiInstance,
+    /// <summary>One set of grouped keywords per document.</summary>
     SingleInstance,
+    /// <summary>Keywords that belong to no group.</summary>
     StandAlone
 }

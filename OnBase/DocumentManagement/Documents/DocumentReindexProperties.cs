@@ -5,12 +5,16 @@ using System.Threading.Tasks;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>
+/// A reindex of a document: a new document type, file type, keywords or date. Set what should change, then call <see cref="Reindex"/>.
+/// </summary>
+/// <remarks>Create one with <see cref="Document.CreateDocumentReindexProperties"/>.</remarks>
 public sealed class DocumentReindexProperties : OnBaseRestService
 {
     private OnBaseCore _core => (OnBaseCore)Module;
     private readonly Document _doc;
     private readonly DocumentReindexPropertiesModel _model;
-    private DocumentType _docType { get; set; }
+    private DocumentType? _docType { get; set; }
     private FileType? _fileType { get; set; }
     internal DocumentReindexProperties(OnBaseCore core, Document doc) : base(core)
     {
@@ -23,7 +27,7 @@ public sealed class DocumentReindexProperties : OnBaseRestService
     /// <summary>
     /// The document type to be reindexed into.
     /// </summary>
-    public DocumentType TargetDocumentType { get => _docType; set => Sync(_ => SetDocumentTypeAsync(value)); }
+    public DocumentType? TargetDocumentType { get => _docType; set => Sync(_ => SetDocumentTypeAsync(value ?? throw new ArgumentNullException(nameof(value)))); }
     private async Task SetDocumentTypeAsync(DocumentType value)
     {
         _docType = value;
@@ -82,6 +86,7 @@ public sealed class DocumentReindexProperties : OnBaseRestService
     /// <inheritdoc cref="Reindex"/>
     public Task<ReindexPutResponseModel?> ReindexAsync(CancellationToken token = default)
         => _core.Service.ReindexDocument(_doc.Id.ToString(), _model, token);
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

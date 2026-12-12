@@ -6,6 +6,7 @@ public class User : OnBaseItemTypeService<OnBaseAdministration, UserModel>
     {
 
     }
+    /// <inheritdoc />
     public override string? Name
     {
         get

@@ -7,6 +7,7 @@ public class AttributeBooleanProvider : AttributeDataTypeProvider
     {
 
     }
+    /// <inheritdoc />
     public override object? Parse(object? value)
         => ToBool(value);  
 }
