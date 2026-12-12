@@ -3,6 +3,7 @@ using HyRest.Utilities;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>A keyword constraint in a document query: a keyword type, a value, an operator and how it joins the previous constraint.</summary>
 public class QueryKeyword : OnBaseRestService
 {
     private OnBaseCore _core => (OnBaseCore)base.Module;
@@ -73,6 +74,7 @@ public class QueryKeyword : OnBaseRestService
             throw new Exception("The keyword type could not be located.");
         
     }
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

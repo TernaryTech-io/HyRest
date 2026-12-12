@@ -8,6 +8,8 @@ namespace HyRest;
 /// </summary>
 public class IdentityAdminCredentials : AuthenticationCredentials
 {
+    /// <inheritdoc />
     public override GrantType GrantType { get; set; } = GrantType.ClientCredentials;
+    /// <inheritdoc />
     public override List<Scope> Scopes { get; set; } = [ Scope.IdpAdmin ];  
 }

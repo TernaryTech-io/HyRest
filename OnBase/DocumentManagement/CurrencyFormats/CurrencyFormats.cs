@@ -6,6 +6,7 @@ public sealed class CurrencyFormats : OnBaseItemTypeCollectionService<OnBaseCore
 {
 
     internal CurrencyFormats(OnBaseCore core) : base(core) { }
+    /// <inheritdoc />
     protected override async Task GetCollection(CancellationToken token = default)
     {
         var col = await Module.Service.GetCurrencyFormats(token);
@@ -14,6 +15,7 @@ public sealed class CurrencyFormats : OnBaseItemTypeCollectionService<OnBaseCore
                 .ToList()
                 .ForEach(i => Add(i));
     }
+    /// <inheritdoc />
     protected override async Task<CurrencyFormat?> GetOne(string id, CancellationToken token = default)
     {
         var model = await Module.Service.GetCurrencyFormat(id, token);
@@ -21,6 +23,7 @@ public sealed class CurrencyFormats : OnBaseItemTypeCollectionService<OnBaseCore
             return new CurrencyFormat(Module, model);
         return null;
     }
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

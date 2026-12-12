@@ -1,31 +1,17 @@
 ﻿namespace HyRest.Cache;
 
-public struct CacheKey
+/// <summary>The key an item is cached under: an optional prefix, the item's type and its id or name.</summary>
+public readonly record struct CacheKey(string? Prefix, string TypeOf, string IdOf)
 {
-    public string? Prefix { get; set; }
-    public string TypeOf { get; set; }
-    public string IdOf { get; set; }
+    /// <inheritdoc />
     public override string ToString()
-    {
-        return $"{(Prefix != null ? Prefix + "-" : string.Empty)}{TypeOf}-{IdOf}";
-    }
-    public static CacheKey Create<T>(T item, string? prefix = null)
-        where T : class, IOnBaseCacheable
-    {
-        return new CacheKey
-        {
-            Prefix = prefix,
-            TypeOf = item.GetType().Name,
-            IdOf = item.Id.ToString()
-        };
-    }
-    public static CacheKey Create(string id, Type type, string? prefix = null)
-    {
-        return new CacheKey
-        {
-            Prefix = prefix,
-            TypeOf = type.Name,
-            IdOf = id
-        };
-    }
+        => Prefix is null ? $"{TypeOf}-{IdOf}" : $"{Prefix}-{TypeOf}-{IdOf}";
+
+    /// <summary>The key for <typeparamref name="T"/> with the given id or name.</summary>
+    public static CacheKey Create<T>(string idOrName, string? prefix = null)
+        => new(prefix, typeof(T).Name, idOrName);
+
+    /// <summary>The key for <paramref name="type"/> with the given id or name.</summary>
+    public static CacheKey Create(string idOrName, Type type, string? prefix = null)
+        => new(prefix, type.Name, idOrName);
 }

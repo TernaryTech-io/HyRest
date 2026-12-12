@@ -3,31 +3,35 @@ using System.Text.Json.Serialization;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>An autofill keyword set: keyword values filled in from a primary keyword.</summary>
 public sealed class AutoFillKeywordSet : OnBaseItemTypeService<OnBaseCore,AutoFillKeywordSetModel>
 {
 
     private KeywordType? _primaryKeywordType { get; set; }   
-    private List<KeywordType> _keywordTypes { get; set; }
+    private List<KeywordType> _keywordTypes { get; set; } = [];
     internal AutoFillKeywordSet(OnBaseCore core, AutoFillKeywordSetModel item) : base(core, item) { }
+    /// <summary>The keyword whose value selects the set's values.</summary>
     public KeywordType? PrimaryKeywordType
     {
         get
         {
             if (_primaryKeywordType == null)
-                PopulatePrimaryKeywordType().Wait(Module.App.RequestTimeOut);
+                Sync(_ => PopulatePrimaryKeywordType());
             return _primaryKeywordType;
         }
     }
+    /// <summary>The keyword types the set fills in.</summary>
     [JsonIgnore]
     public IReadOnlyCollection<KeywordType> KeywordTypes
     {
         get
         {
             if (_keywordTypes == null || _keywordTypes.Count == 0)
-                PopulateKeywordTypes().Wait(Module.App.RequestTimeOut);
+                Sync(_ => PopulateKeywordTypes());
             return _keywordTypes ?? [];
         }
     }
+    /// <summary>Whether the values come from an external data source.</summary>
     public bool External => Item.External;
     private async Task PopulatePrimaryKeywordType()
     {
@@ -56,6 +60,7 @@ public sealed class AutoFillKeywordSet : OnBaseItemTypeService<OnBaseCore,AutoFi
     //    }
 
     //}
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

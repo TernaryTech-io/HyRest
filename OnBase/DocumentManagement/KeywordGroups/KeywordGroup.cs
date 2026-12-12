@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 namespace HyRest.OnBase.Core;
 
 
+/// <summary>A keyword group whose keywords can be added, replaced and removed.</summary>
 public abstract class EditableKeywordGroup : KeywordGroup, IModifiableKeywordRecord
 {
     private object _lock = new object();
@@ -30,6 +31,7 @@ public abstract class EditableKeywordGroup : KeywordGroup, IModifiableKeywordRec
                 throw new Exception($"The keyword ({item.Id}) is not present in the keyword configuration");
         }
     }
+    /// <inheritdoc />
     public void AddRange(IEnumerable<EditableKeyword> items) => items.ToList().ForEach(k => Add(k));
     /// <summary>
     /// Removes the existing keyword and replaces it with the provided keyword. If keyword does not exist it will perform an Add.
@@ -49,6 +51,7 @@ public abstract class EditableKeywordGroup : KeywordGroup, IModifiableKeywordRec
                 throw new Exception($"The keyword ({item.Id}) is not present in the keyword configuration");
         }
     }
+    /// <summary>Replaces each keyword of the same type, or adds it if the group has none.</summary>
     public void UpdateRange(IEnumerable<EditableKeyword> items)
     {
         lock(_lock)
@@ -56,6 +59,7 @@ public abstract class EditableKeywordGroup : KeywordGroup, IModifiableKeywordRec
             items.ToList().ForEach(k => Update(k));
         }
     }
+    /// <inheritdoc />
     public void Clear()
     {
         lock(_lock)
@@ -66,6 +70,7 @@ public abstract class EditableKeywordGroup : KeywordGroup, IModifiableKeywordRec
             }
         }
     }
+    /// <summary>Creates an empty keyword of a type in this group, by name or system name, to fill and add.</summary>
     public EditableKeyword CreateEditableKeyword(string identifier)
     {
         var keyType = Module.KeywordTypes.Find(identifier);
@@ -73,6 +78,7 @@ public abstract class EditableKeywordGroup : KeywordGroup, IModifiableKeywordRec
             throw new Exception($"Could not find keyword type {identifier}.");
         return CreateEditableKeyword(keyType.Id);
     }
+    /// <summary>Creates an empty keyword of a type in this group, by id, to fill and add.</summary>
     public EditableKeyword CreateEditableKeyword(long typeId)
     {
         var key = Item.Keywords.FirstOrDefault(k => k.Id == typeId.ToString());
@@ -81,6 +87,7 @@ public abstract class EditableKeywordGroup : KeywordGroup, IModifiableKeywordRec
         return new EditableKeyword(Module, key, _keywordGroup);
     }
 }
+/// <summary>A group of keywords on a document: the standalone keywords, a single-instance group or one record of a multi-instance group.</summary>
 public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupModel>, IKeywordGroup
 {
     private object _lock = new object();
@@ -107,8 +114,11 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
         _keyTypeGroup = group.KeywordTypeGroup;
         GroupType = group.GroupType;
     }   
+    /// <inheritdoc />
     public virtual KeywordTypeGroupType GroupType { get; }
+    /// <inheritdoc />
     public override string? TypeId => Item.Id;
+    /// <inheritdoc />
     [JsonIgnore]
     public virtual KeywordTypeGroup? KeywordTypeGroup
     {
@@ -119,6 +129,7 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
             return _keyTypeGroup;
         }
     }
+    /// <summary>The keywords in the group.</summary>
     public IReadOnlyCollection<Keyword> Keywords => GetKeywords();
     private IReadOnlyCollection<Keyword> GetKeywords()
     {
@@ -140,9 +151,12 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
 
     internal KeywordGroupModel GetModel()
         => Item;
+    /// <inheritdoc />
     public Keyword? this[string name] => Find(name);
+    /// <inheritdoc />
     public Keyword? this[long id] => Find(id);
 
+    /// <summary>The keyword of a type, by name or system name, or <see langword="null"/>.</summary>
     public Keyword? Find(string name)
     {
         lock(_lock)
@@ -150,6 +164,7 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
             return Keywords.FirstOrDefault(k => k.Name == name || k.SystemName == name);
         }
     }
+    /// <summary>The keyword of a type, by id, or <see langword="null"/>.</summary>
     public Keyword? Find(long id)
     {
         lock (_lock)
@@ -158,10 +173,14 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
         }
     }
 
+    /// <inheritdoc />
     [JsonIgnore]
     public int Count => Keywords.Count;    
+    /// <inheritdoc />
     public List<Keyword> ToList() => Keywords.ToList();
+    /// <inheritdoc />
     public Keyword[] ToArray() => Keywords.ToArray();   
+    /// <inheritdoc />
     public bool Contains(IKeyword item)
     {
         lock(_lock)
@@ -169,6 +188,7 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
             return Keywords.Any(k => k.Id == item.Id);
         }
     }
+    /// <inheritdoc />
     public void Remove(IKeyword item)
     {
         lock(_lock)
@@ -178,6 +198,7 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
                 keyword.Values.Clear();
         }
     }
+    /// <summary>The keyword's model, after checking its type belongs to this group.</summary>
     protected KeywordModel ValiditityCheck(Keyword item)
     {
         lock(_lock)
@@ -190,18 +211,28 @@ public abstract class KeywordGroup : OnBaseItemService<OnBaseCore, KeywordGroupM
     
 }
 
+/// <summary>A group of keywords on a document.</summary>
 public interface IKeywordGroup : IOnBaseItemService
 {
-    long Id { get; }    
+    /// <summary>Whether this is the standalone keywords, a single-instance group or a multi-instance record.</summary>
     KeywordTypeGroupType GroupType { get; }
+    /// <summary>The keyword type group, or <see langword="null"/> for standalone keywords.</summary>
     KeywordTypeGroup? KeywordTypeGroup { get; }
+    /// <summary>The keyword of a type, by name or system name, or <see langword="null"/>.</summary>
     Keyword? this[string name] { get; }
+    /// <summary>The keyword of a type, by id, or <see langword="null"/>.</summary>
     Keyword? this[long id] { get; }
+    /// <summary>How many keywords the group has.</summary>
     int Count { get; }
+    /// <summary>The keywords, as a list.</summary>
     List<Keyword> ToList();
+    /// <summary>The keywords, as an array.</summary>
     public Keyword[] ToArray();
+    /// <summary>Whether the group has a keyword of the same type.</summary>
     bool Contains(IKeyword item);
+    /// <summary>Removes the keyword of the same type.</summary>
     public void Remove(IKeyword item);
+    /// <summary>Wraps a group model in the matching group type.</summary>
     static IKeywordGroup Create(OnBaseCore core, KeywordGroupModel group, bool readOnly = true)
     {       
         if (group.Id == null)

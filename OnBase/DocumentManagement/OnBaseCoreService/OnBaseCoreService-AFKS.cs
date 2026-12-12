@@ -6,18 +6,16 @@ namespace HyRest.OnBase.ApiServices;
 public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnBaseCoreService
 {    
     private Task<AutoFillKeywordSetCollectionModel?> _getAutoFillSets(IEnumerable<string> ids, IEnumerable<string> systemNames, CancellationToken token = default)
-        => Run(Api.GetAutofillKeywordSetCollection(ids, systemNames, Options.DefaultLanguage), token);
+        => Run(api => api.GetAutofillKeywordSetCollection(ids, systemNames, Options.DefaultLanguage), token);
     private Task<AutoFillKeywordSetModel?> _getAutoFillSet(string id, CancellationToken token = default)
-        => Run(Api.GetAutofillKeywordSetById(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetAutofillKeywordSetById(id, Options.DefaultLanguage), token);
     public async Task<AutoFillKeywordSetCollectionModel?> GetAutoFillKeywordSets(CancellationToken token = default)
     {
         var col = await _getAutoFillSets([], [], token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else
@@ -42,7 +40,7 @@ public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnB
         return item;
     }
     public Task<AutoFillKeywordSetKeywordTypeCollectionModel?> GetAutoFillKeywordSetKeywordTypes(string id, CancellationToken token = default)
-        => Run(Api.GetKeywordTypeCollectionForAutofillKeywordSet(id), token);
+        => Run(api => api.GetKeywordTypeCollectionForAutofillKeywordSet(id), token);
     public Task<KeywordSetDataCollectionModel?> GetAutoFillKeySetData(string id, string primaryValue, CancellationToken token = default)
-        => Run(Api.GetKeywordDataCollectionForAutofillKeywordSet(id, primaryValue, Options.DefaultLanguage), token);
+        => Run(api => api.GetKeywordDataCollectionForAutofillKeywordSet(id, primaryValue, Options.DefaultLanguage), token);
 }

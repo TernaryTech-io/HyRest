@@ -2,6 +2,7 @@
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>The keyword type groups, fetched from OnBase on first use. Look items up by id, name or system name.</summary>
 public class KeywordTypeGroups : OnBaseItemTypeCollectionService< OnBaseCore, KeywordTypeGroup>
 {    
     internal KeywordTypeGroups(OnBaseCore core) : base(core)
@@ -9,6 +10,7 @@ public class KeywordTypeGroups : OnBaseItemTypeCollectionService< OnBaseCore, Ke
         
     }
 
+    /// <inheritdoc />
     protected override async Task GetCollection(CancellationToken token = default)
     {
         var col = await Module.Service.GetKeywordTypeGroups(token);
@@ -22,6 +24,7 @@ public class KeywordTypeGroups : OnBaseItemTypeCollectionService< OnBaseCore, Ke
                         Add(new SingleInstanceKeywordTypeGroup(Module, i));
                 });
     }
+    /// <inheritdoc />
     protected override async Task<KeywordTypeGroup?> GetOne(string id, CancellationToken token = default)
     {
         var i = await Module.Service.GetKeywordTypeGroup(id, token);
@@ -34,6 +37,7 @@ public class KeywordTypeGroups : OnBaseItemTypeCollectionService< OnBaseCore, Ke
         }
         return null;
     }    
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

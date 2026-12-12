@@ -1,28 +1,26 @@
 ﻿namespace HyRest;
 
+/// <summary>Signs in with a client id and secret (the OAuth client-credentials grant), as the Identity Server admin API requires.</summary>
 public class HylandCredentialAuthClient : HylandAuthClient
 {
-    private IHylandIdentityServiceAuthenticationAPI _api;
+    private readonly IHylandIdentityServiceAuthenticationAPI _api;
+
+    /// <summary>Creates the client; <paramref name="httpClient"/> must have Identity Server as its base address.</summary>
     public HylandCredentialAuthClient(HttpClient httpClient) : base(httpClient)
     {
         _api = IHylandRestAPI.Get<IHylandIdentityServiceAuthenticationAPI>(_httpClient, OnBaseClientFactory.Settings);
     }
-    /// <summary>
-    /// Authenticate to the Hyland
-    /// </summary>
-    /// <returns cref="IAuthenticationToken">IAuthenticationToken</returns>
-    /// <exception cref="InvalidOperationException"></exception>
-    public override async Task<IAuthenticationToken> AuthenticateAsync()
-    {
-        var body = _credentials.ToBody();
-        var response = await _api.GetAuthToken(body);
-        if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException($"Authentication failed: {response.StatusCode}");
-        _token = response.Content;
-        return _token;
-    }
+
+    /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">Identity Server rejected the credentials.</exception>
+    public override Task<IAuthenticationToken> AuthenticateAsync()
+        => RequestTokenAsync(_api);
+
+    /// <inheritdoc />
+    /// <remarks>A client-credentials token has no user, so the client id stands in for one.</remarks>
     public override Task GetUserInfoAsync()
     {
-        throw new NotImplementedException();
+        _userInfo = new UserInfo { UserName = Credentials.ClientId };
+        return Task.CompletedTask;
     }
 }

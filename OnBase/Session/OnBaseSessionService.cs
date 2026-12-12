@@ -12,9 +12,9 @@ public class OnBaseSessionService : OnBaseService<IOnBaseSessionAPI>, IOnBaseSes
     }
 
     public Task InitiateSession(CancellationToken token)
-        => Run(Api.InitiateSessionAsync(), token);
+        => Run(api => api.InitiateSessionAsync(), token);
     public Task HeartBeat(CancellationToken token)
-        => Run(Api.HeartbeatAsync(), token);
+        => Run(api => api.HeartbeatAsync(), token);
     public Task Disconnect(CancellationToken token)
-        => Run(Api.DisconnectAsync(), token);
+        => Run(api => api.DisconnectAsync(), token);
 }

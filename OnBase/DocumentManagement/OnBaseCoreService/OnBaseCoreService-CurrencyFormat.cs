@@ -3,18 +3,16 @@
 public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnBaseCoreService
 {
     private Task<CurrencyFormatCollectionModel?> _getCurrencyFormats(IEnumerable<string> ids, IEnumerable<string> systemNames, CancellationToken token = default)
-        => Run(Api.GetCurrencyFormatCollection(ids, systemNames, Options.DefaultLanguage), token);
+        => Run(api => api.GetCurrencyFormatCollection(ids, systemNames, Options.DefaultLanguage), token);
     private Task<CurrencyFormatModel?> _getCurrencyFormat(string id, CancellationToken token = default)
-        => Run(Api.GetCurrencyFormatById(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetCurrencyFormatById(id, Options.DefaultLanguage), token);
     public async Task<CurrencyFormatCollectionModel?> GetCurrencyFormats(CancellationToken token = default)
     {
         var col = await _getCurrencyFormats([], [], token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else

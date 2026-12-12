@@ -2,12 +2,13 @@
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>The keyword types of a document type, sorted into standalone keyword types and groups.</summary>
 public sealed class KeywordTypeCollection : OnBaseRestService
 {
     private readonly KeywordTypeGroupCollectionModel _model;
-    private KeywordOptions _keywordOptions { get; set; }
+    private KeywordOptions? _keywordOptions { get; set; }
     private OnBaseCore _core => (OnBaseCore)base.Module;
-    private StandAloneKeywordTypes? _standAloneKeywordTypes { get; set; } = new();
+    private StandAloneKeywordTypes? _standAloneKeywordTypes { get; set; }
     private List<SingleInstanceKeywordTypeGroup> _singleInstanceKeywordTypeGroups { get; set; } = [];
     private List<MultiInstanceKeywordTypeGroup> _multiInstanceKeywordTypeGroups { get; set; } = [];
     internal KeywordTypeCollection(OnBaseCore core, KeywordTypeGroupCollectionModel item) : base(core)
@@ -29,6 +30,7 @@ public sealed class KeywordTypeCollection : OnBaseRestService
             }
         }
     }
+    /// <summary>Which keyword types are required or read-only.</summary>
     public KeywordOptions KeywordOptions
     {
         get
@@ -38,9 +40,13 @@ public sealed class KeywordTypeCollection : OnBaseRestService
             return _keywordOptions;
         }
     }
+    /// <summary>The keyword types that belong to no group, or <see langword="null"/> if there are none.</summary>
     public StandAloneKeywordTypes? StandAloneKeywordTypes => _standAloneKeywordTypes;
+    /// <summary>The single-instance keyword type groups.</summary>
     public IReadOnlyCollection<SingleInstanceKeywordTypeGroup> SingleInstanceKeywordTypeGroups => _singleInstanceKeywordTypeGroups;
+    /// <summary>The multi-instance keyword type groups.</summary>
     public IReadOnlyCollection<MultiInstanceKeywordTypeGroup> MultiInstanceKeywordTypeGroups => _multiInstanceKeywordTypeGroups;
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

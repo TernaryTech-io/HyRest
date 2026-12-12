@@ -1,63 +1,68 @@
-﻿using Ternary.DataConversions.Providers;
+﻿using Ternary.Data.Conversion.Providers;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>
+/// The values of one keyword. Values are converted and validated against the keyword type (data type,
+/// length, case and mask) before they are stored.
+/// </summary>
 public class KeywordValueCollection : ValueCollection<KeywordValue, KeywordValueModel>
 {
     private readonly OnBaseCore _core;
+
+    /// <summary>Converts and validates values for the keyword type.</summary>
     protected readonly IDataTypeConversionProvider _handler;
+
     internal KeywordValueCollection(OnBaseCore core, ICollection<KeywordValueModel> values, IDataTypeConversionProvider handler) : base(values)
     {
         _core = core;
         _handler = handler;
     }
-    protected override KeywordValue? FromModel(KeywordValueModel? model)
-    {
-        if (model != null)
-            return new KeywordValue(_core, model, _handler);
-        else return null;
-    }
+
+    /// <inheritdoc />
+    protected override KeywordValue FromModel(KeywordValueModel model)
+        => new(_core, model, _handler);
+
+    /// <inheritdoc />
     protected override KeywordValueModel ToModel(KeywordValue item)
         => item.GetModel();
+
     internal void AddRange(IEnumerable<object> values, bool keywordGroupMember)
     {
-        values.ToList().ForEach(v => Add(v, keywordGroupMember));
+        foreach (var value in values.ToList())
+            Add(value, keywordGroupMember);
     }
+
     internal void TryAddRange(IEnumerable<object> values, bool keywordGroupMember, out List<Exception> exceptions)
     {
         exceptions = [];
         foreach (var value in values.ToList())
         {
             if (!TryAdd(value, keywordGroupMember, out Exception? ex))
-                exceptions.Add(ex);
+                exceptions.Add(ex!);
         }
     }
+
     internal void Add(object value, bool keywordGroupMember)
     {
         if (!TryAdd(value, keywordGroupMember, out Exception? ex))
-        {
-            throw ex?.InnerException ?? ex ?? new Exception("The was an unhandled exception while trying to validate the keyword value");
-        }
+            throw ex!;
     }
+
+    /// <summary>Adds a value. A keyword in a keyword group holds one value, so adding replaces it.</summary>
     internal bool TryAdd(object value, bool keywordGroupMember, out Exception? ex)
     {
         ex = null;
         try
         {
-            string? strValue = _handler.ToString(_handler.Parse(value));
-            if (strValue == null)
-            {
-                ex = new Exception($"Failed to add value '{value.ToString()}' to keyword", _handler.Exception);
-                return false;
-            }
+            string text = Convert(value);
             lock (_lock)
             {
-                if (_items.Any(v => v.Value == strValue))
+                if (_items.Any(v => v.Value == text))
                     return true;
-
                 if (keywordGroupMember)
                     _items.Clear();
-                _items.Add(new KeywordValueModel { Value = strValue });
+                _items.Add(new KeywordValueModel { Value = text });
             }
             return true;
         }
@@ -67,35 +72,63 @@ public class KeywordValueCollection : ValueCollection<KeywordValue, KeywordValue
             return false;
         }
     }
-    internal void Update(object oldValue, object newValue)
+
+    /// <summary>
+    /// Replaces <paramref name="oldValue"/> with <paramref name="newValue"/>. When the keyword has no such
+    /// value, <paramref name="newValue"/> is added instead.
+    /// </summary>
+    internal void Update(object oldValue, object newValue, bool keywordGroupMember = false)
     {
-        var value = _handler.ToString(_handler.Parse(oldValue));
+        string newText = Convert(newValue);
         lock (_lock)
         {
-            var existing = _items.FirstOrDefault(v => v.Value != null && v.Value.Equals(value, StringComparison.InvariantCultureIgnoreCase));
+            var existing = FindExisting(oldValue);
             if (existing != null)
-                existing.Value = value;
-            else
-                _items.Add(new KeywordValueModel { Value = value });
+            {
+                existing.Value = newText;
+                existing.FormattedValue = null;
+                return;
+            }
+            if (_items.Any(v => v.Value == newText))
+                return;
+            if (keywordGroupMember)
+                _items.Clear();
+            _items.Add(new KeywordValueModel { Value = newText });
         }
     }
+
+    /// <summary>Removes <paramref name="oldValue"/> if the keyword has it.</summary>
     internal void Remove(object oldValue)
     {
-        var value = _handler.ToString(_handler.Parse(oldValue));
-        var existing = _items.FirstOrDefault(v => v.Value != null && v.Value.Equals(value, StringComparison.InvariantCultureIgnoreCase));
-        if (existing != null)
+        lock (_lock)
         {
-            lock (_lock)
-            {
+            var existing = FindExisting(oldValue);
+            if (existing != null)
                 _items.Remove(existing);
-            }
         }
     }
+
     internal void ClearValues()
     {
         lock (_lock)
-        {
             _items.Clear();
-        }
+    }
+
+    private string Convert(object value)
+        => _handler.ToString(_handler.Parse(value))
+           ?? throw new ConversionException($"The value '{value}' could not be converted for this keyword.", _handler.Exception);
+
+    // Matches the stored text first, so a stored value that no longer converts (say, one saved before a mask
+    // was added) can still be found; then the value as the keyword type would store it.
+    private KeywordValueModel? FindExisting(object value)
+    {
+        string? raw = value.ToString();
+        var match = _items.FirstOrDefault(v => string.Equals(v.Value, raw, StringComparison.OrdinalIgnoreCase));
+        if (match != null)
+            return match;
+        string? converted;
+        try { converted = _handler.ToString(_handler.Parse(value)); }
+        catch (ConversionException) { return null; }
+        return _items.FirstOrDefault(v => string.Equals(v.Value, converted, StringComparison.OrdinalIgnoreCase));
     }
 }

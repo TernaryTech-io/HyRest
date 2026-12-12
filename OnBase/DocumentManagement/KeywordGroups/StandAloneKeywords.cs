@@ -3,18 +3,14 @@ using HyRest.Utilities;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>The keywords on a document that belong to no group.</summary>
 public class StandAloneKeywords : EditableKeywordGroup, IModifiableKeywordRecord
 {    
     internal StandAloneKeywords(OnBaseCore core, KeywordGroupModel group) : base(core, group)
     {
         
     }
-    [JsonIgnore]
-    private string? Name => null;
-    [JsonIgnore]
-    private string? SystemName => null;    
-    [JsonIgnore]
-    private long? Id => null;
+    /// <inheritdoc />
     [HyRestConverter<JsonStringEnumConverter>]
     public override KeywordTypeGroupType GroupType => KeywordTypeGroupType.StandAlone;
     /// <summary>
@@ -22,6 +18,7 @@ public class StandAloneKeywords : EditableKeywordGroup, IModifiableKeywordRecord
     /// </summary>
     [JsonIgnore]
     public override KeywordTypeGroup? KeywordTypeGroup => null;
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

@@ -1,15 +1,19 @@
 ﻿namespace HyRest.OnBase.Core;
 
+/// <summary>Converts values for text keyword types.</summary>
 public class KeywordAlphanumericProvider : KeywordDataTypeProvider
 {
+    /// <summary>Creates a converter for <paramref name="keywordType"/>.</summary>
     public KeywordAlphanumericProvider(KeywordType keywordType, string formatString = "{0}", bool trimValues = true,
         IFormatProvider? optionalFormatProvider = null)
         : base(keywordType, formatString, optionalFormatProvider)
     {
         
     }
+    /// <inheritdoc />
     public override string? Parse(object? value)
         => ToString(value);
+    /// <inheritdoc />
     public override string? ToString(object? value)
     {
         if (value == null)
@@ -24,14 +28,6 @@ public class KeywordAlphanumericProvider : KeywordDataTypeProvider
             if (result.Length > KeywordType.AlphanumericSettings.MaximumLength)
                 result = result.Substring(0, (int)KeywordType.AlphanumericSettings.MaximumLength);
         }
-        if(KeywordType.MaskSettings != null && KeywordType.MaskSettings.MaskString != null)
-        {
-            var mask = new OnBaseKeywordMask(KeywordType.MaskSettings.MaskString, KeywordType.MaskSettings.StaticCharacters);
-            if (!mask.TryApplyMask(result, out string masked))
-                return result;
-            else throw new ConversionException($"The KeywordType mask can not be applied to the value provided.");
-        }
-            
-        return result;
+        return ApplyMask(result);
     }
 }

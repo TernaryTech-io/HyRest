@@ -14,8 +14,7 @@ namespace HyRest;
 public class HylandIdentityAppBuilder
 {
     public IServiceCollection ServiceCollection { get; set; }
-    internal IServiceProvider Services { get; set; }
-    private IdentityAdminClientFactory _clientFactory { get; set; }
+    internal IServiceProvider? Services { get; set; }
     private IAuthenticationCredentials? _authCredentials { get; set; }
     private HylandClientOptions _options { get; set; }
     public HylandIdentity Build()
@@ -25,10 +24,11 @@ public class HylandIdentityAppBuilder
         return Services.GetRequiredService<HylandIdentity>();
     }
     /// <summary>
-    /// Entrypoint for Client Credentials
+    /// Starts building an Identity Server administration app that signs in with client credentials.
     /// </summary>
-    /// <param name="credentials"></param>
-    /// <param name="optionsAction"></param>
+    /// <param name="options">The server URLs and client settings.</param>
+    /// <param name="credentials">The client credentials; when omitted, register an <see cref="IHylandAuthClient"/> yourself.</param>
+    /// <param name="serviceCollection">A container to register into; a new one when omitted.</param>
     public HylandIdentityAppBuilder(HylandClientOptions options, IdentityAdminCredentials? credentials = null, IServiceCollection? serviceCollection = null)
     {
         _authCredentials = credentials;

@@ -3,18 +3,16 @@
 public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnBaseCoreService
 {
     private Task<DocumentTypeGroupCollectionModel?> _getDocumentTypeGroups(IEnumerable<string> ids, IEnumerable<string> systemNames, CancellationToken token = default)
-        => Run(Api.GetDocumentTypeGroupCollection(ids, systemNames, Options.DefaultLanguage), token);
+        => Run(api => api.GetDocumentTypeGroupCollection(ids, systemNames, Options.DefaultLanguage), token);
     private Task<DocumentTypeGroupModel?> _getDocumentTypeGroup(string id, CancellationToken token = default)
-        => Run(Api.GetDocumentTypeGroupById(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetDocumentTypeGroupById(id, Options.DefaultLanguage), token);
     public async Task<DocumentTypeGroupCollectionModel?> GetDocumentTypeGroups(CancellationToken token = default)
     {
         var col = await _getDocumentTypeGroups([], [], token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else
@@ -39,5 +37,5 @@ public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnB
         return item;
     }
     public Task<DocumentTypeCollectionModel?> GetDocumentTypesForDocumentTypeGroup(string id, CancellationToken token = default)
-        => Run(Api.GetDocumentTypeCollectionForDocumentTypeGroup(id), token);
+        => Run(api => api.GetDocumentTypeCollectionForDocumentTypeGroup(id), token);
 }

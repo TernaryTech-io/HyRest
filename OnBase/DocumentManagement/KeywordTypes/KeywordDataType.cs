@@ -1,44 +1,54 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
-using Ternary.DataConversions.Providers;
+using Ternary.Data.Conversion.Providers;
 using HyRest.Utilities;
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>A keyword type's data type, with the .NET type its values convert to.</summary>
 public struct KeywordDataType : IEquatable<KeywordDataType>
 {
+    /// <summary>Text.</summary>
     public static KeywordDataType Alphanumeric => new KeywordDataType
     {
         DataType = KeywordTypeDataType.Alphanumeric
     };
+    /// <summary>An amount in the default currency.</summary>
     public static KeywordDataType Currency => new KeywordDataType
     {
         DataType = KeywordTypeDataType.Currency
     };
+    /// <summary>An amount in a currency the keyword type names.</summary>
     public static KeywordDataType SpecificCurrency => new KeywordDataType
     {
         DataType = KeywordTypeDataType.SpecificCurrency
     };
+    /// <summary>A date.</summary>
     public static KeywordDataType Date => new KeywordDataType
     {
         DataType = KeywordTypeDataType.Date
     };
+    /// <summary>A date and time.</summary>
     public static KeywordDataType DateTime => new KeywordDataType
     {
         DataType = KeywordTypeDataType.DateTime
     };
+    /// <summary>A whole number of up to 9 digits.</summary>
     public static KeywordDataType Numeric9 => new KeywordDataType
     {
         DataType = KeywordTypeDataType.Numeric9
     };
+    /// <summary>A number of up to 20 digits.</summary>
     public static KeywordDataType Numeric20 => new KeywordDataType
     {
         DataType = KeywordTypeDataType.Numeric20
     };
+    /// <summary>A floating-point number.</summary>
     public static KeywordDataType FloatingPoint => new KeywordDataType
     {
         DataType = KeywordTypeDataType.FloatingPoint
     };
+    /// <summary>The data type with this name.</summary>
     public static KeywordDataType Get(string DataType)
     {
         if (DataType ==  "Currency")
@@ -59,6 +69,7 @@ public struct KeywordDataType : IEquatable<KeywordDataType>
             return KeywordDataType.Alphanumeric;
         throw new Exception("The datatype has not been implemented.");
     }
+    /// <summary>The data type for an API data type value.</summary>
     public static KeywordDataType Get(KeywordTypeDataType DataType)
     {
         if (DataType == KeywordTypeDataType.Currency)
@@ -79,8 +90,10 @@ public struct KeywordDataType : IEquatable<KeywordDataType>
             return KeywordDataType.Alphanumeric;
         throw new Exception("The datatype has not been implemented.");
     }
+    /// <summary>The API data type value.</summary>
     [HyRestConverter<JsonStringEnumConverter>]
     public KeywordTypeDataType DataType { get; set; }
+    /// <summary>The .NET type values convert to.</summary>
     [HyRestConverter<TypeToStringConverter>]
     public Type CommonType
     {
@@ -97,6 +110,7 @@ public struct KeywordDataType : IEquatable<KeywordDataType>
             _ => throw new NotImplementedException("This datatype has not been implemented.")
         };
     }
+    /// <summary>The converter for values of <paramref name="type"/>.</summary>
     public IDataTypeConversionProvider GetProvider(KeywordType type)
     {
         if (DataType == KeywordTypeDataType.Currency
@@ -119,6 +133,7 @@ public struct KeywordDataType : IEquatable<KeywordDataType>
 
     bool IEquatable<KeywordDataType>.Equals(KeywordDataType other)
         => Equals(other);
+    /// <inheritdoc />
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
         if (obj is KeywordDataType kdt)
@@ -130,9 +145,14 @@ public struct KeywordDataType : IEquatable<KeywordDataType>
         else
             return false;
     }
+    /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(DataType, CommonType);
+    /// <summary>Whether two data types are the same.</summary>
     public static bool operator ==(KeywordDataType left, KeywordDataType right) => left.Equals(right);
+    /// <summary>Whether two data types differ.</summary>
     public static bool operator !=(KeywordDataType left, KeywordDataType right) => !left.Equals(right);
+    /// <summary>Whether a data type equals an object.</summary>
     public static bool operator ==(KeywordDataType left, object? right) => left.Equals(right);
+    /// <summary>Whether a data type differs from an object.</summary>
     public static bool operator !=(KeywordDataType left, object? right) => !left.Equals(right);
 }

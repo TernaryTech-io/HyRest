@@ -1,24 +1,42 @@
-﻿namespace HyRest.OnBase.Core;
+﻿using System.Text;
 
+namespace HyRest.OnBase.Core;
+
+/// <summary>
+/// An OnBase keyword mask: checks values against it and inserts its static characters.
+/// </summary>
+/// <remarks>
+/// Mask characters: <c>A</c> a letter, <c>0</c> a digit, <c>9</c> a digit or one of <c>+ - . *</c>,
+/// <c>X</c> any printable character that is not a symbol, and <c>S</c> the static character at the same
+/// position in the static characters string (where OnBase writes a space as <c>\32</c>).
+/// </remarks>
 public class OnBaseKeywordMask
 {
+    private static readonly char[] AllowedFor9 = ['+', '-', '.', '*'];
+    private readonly string _mask;
+    private readonly string _staticCharacters;
+    private readonly bool _fullFieldRequired;
 
-    private readonly char[] _staticStringArray;
-    private readonly char[] _maskArray;
-    private List<char> AllowedFor9 = ['+', '-', '.', '*'];
-    private readonly string _formatString;
-    public OnBaseKeywordMask(string mask, string? staticString)
+    /// <summary>Creates the mask.</summary>
+    /// <param name="mask">The mask string, for example <c>000S00S0000</c>.</param>
+    /// <param name="staticCharacters">The static characters, aligned with <paramref name="mask"/>.</param>
+    /// <param name="fullFieldRequired">Whether a value must fill the whole mask; otherwise a valid prefix is accepted.</param>
+    public OnBaseKeywordMask(string mask, string? staticCharacters, bool fullFieldRequired = false)
     {
-        if (!string.IsNullOrEmpty(staticString))
-            _staticStringArray = staticString.Trim().Replace("\\32", " ").ToCharArray();
-        else
-            _staticStringArray = " ".ToCharArray();
-        _maskArray = mask.Trim().ToCharArray();
-        for (int i = 0; i < _maskArray.Length; i++)
-        {
-            _formatString = _formatString + $"{{{i}}}";
-        }
+        _mask = mask.Trim();
+        _staticCharacters = (staticCharacters ?? string.Empty).Replace("\\32", " ");
+        _fullFieldRequired = fullFieldRequired;
     }
+
+    /// <summary>The mask string.</summary>
+    public string Mask => _mask;
+
+    /// <summary>
+    /// Fits <paramref name="value"/> to the mask, inserting static characters the value leaves out.
+    /// </summary>
+    /// <param name="value">The value, with or without the static characters.</param>
+    /// <param name="result">The masked value on success; otherwise why the value does not fit.</param>
+    /// <returns>Whether the value fits the mask.</returns>
     public bool TryApplyMask(string value, out string result)
     {
         if (ValidateMask(value))
@@ -26,112 +44,81 @@ public class OnBaseKeywordMask
             result = value;
             return true;
         }
-        result = string.Empty;
-        var valueArray = value.ToCharArray();
-        int incrementV = 0;
-        List<char> validChars = [];
-        for (int i = 0; i < _maskArray.Length; i++)
+
+        var masked = new StringBuilder(_mask.Length);
+        int position = 0;
+        for (int i = 0; i < _mask.Length; i++)
         {
-            try
+            char maskChar = _mask[i];
+            if (position >= value.Length && !_fullFieldRequired && masked.Length > 0)
+                break;
+            if (maskChar == 'S')
             {
-                var v = valueArray[i + incrementV];
-                var c = _maskArray[i];
-                char? s = null;
-                try
+                if (!TryGetStatic(i, out char staticChar))
                 {
-                    s = _staticStringArray[i];
+                    result = $"The mask '{_mask}' has no static character at position {i}.";
+                    return false;
                 }
-                catch { }
-                if (c == 'A')
-                {
-                    if (Char.IsLetter(v))
-                        validChars.Add(v);
-                    else
-                        throw new Exception($"The character {v} in position {i} is not a valid letter.");
-                }
-                else if (c == '0')
-                {
-                    if (Char.IsDigit(v))
-                        validChars.Add(v);
-                    else
-                        throw new Exception($"The character {v} in position {i} is not a valid number.");
-                }
-                else if (c == '9')
-                {
-                    if (Char.IsDigit(v) || AllowedFor9.Contains(v))
-                        validChars.Add(v);
-                    else
-                        throw new Exception($"The character {v} in position {i} is not a valid number or special character.");
-                }
-                else if (c == 'X')
-                {
-                    if (!Char.IsControl(v) && !Char.IsWhiteSpace(v) && !Char.IsSurrogate(v) && !Char.IsSymbol(v))
-                        validChars.Add(v);
-                    else
-                        throw new Exception($"The character {v} in position {i} is not a valid alphanumeric or special character.");
-                }
-                else if (c == 'S' && s != null)
-                {
-                    if (s == v)
-                        validChars.Add(v);
-                    else if (s != v)
-                    {
-                        validChars.Add(s.Value);
-                        incrementV--;
-                    }
-                }
-                else
-                    throw new Exception($"The mask did not validate.");
+                if (position < value.Length && value[position] == staticChar)
+                    position++;
+                masked.Append(staticChar);
+                continue;
             }
-            catch (Exception ex)
+            if (position >= value.Length)
             {
-                result = ex.Message;
+                if (!_fullFieldRequired && masked.Length > 0)
+                    break;
+                result = $"The value '{value}' is shorter than the mask '{_mask}'.";
                 return false;
             }
+            char c = value[position];
+            if (!Accepts(maskChar, c))
+            {
+                result = $"The character '{c}' at position {position} of '{value}' does not fit mask character '{maskChar}'.";
+                return false;
+            }
+            masked.Append(c);
+            position++;
         }
-        try
+        if (position < value.Length)
         {
-            result = string.Format(_formatString, validChars.ToArray());
-        }
-        catch
-        {
+            result = $"The value '{value}' is longer than the mask '{_mask}'.";
             return false;
         }
-        return ValidateMask(result);
+        result = masked.ToString();
+        return true;
     }
+
+    /// <summary>Whether <paramref name="value"/> already matches the mask, static characters included.</summary>
     public bool ValidateMask(string value)
     {
-        try
-        {
-            var valueArray = value.ToCharArray();
-            int succesCount = 0;
-            for (int i = 0; i < valueArray.Length; i++)
-            {
-                var v = valueArray[i];
-                var c = _maskArray[i];
-                char? s = null;
-                try
-                {
-                    s = _staticStringArray[i];
-                }
-                catch { }
-                if (c == 'A' && Char.IsLetter(v))
-                    succesCount++;
-                else if (c == '0' && Char.IsDigit(v))
-                    succesCount++;
-                else if (c == '9' && (Char.IsDigit(v) || AllowedFor9.Contains(v)))
-                    succesCount++;
-                else if (c == 'X' && (!Char.IsControl(v) && !Char.IsWhiteSpace(v) && !Char.IsSurrogate(v) && !Char.IsSymbol(v)))
-                    succesCount++;
-                else if (c == 'S' && s != null && s == v)
-                    succesCount++;
-            }
-            return succesCount == valueArray.Length;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex);
+        if (value.Length > _mask.Length || (_fullFieldRequired && value.Length != _mask.Length))
             return false;
+        for (int i = 0; i < value.Length; i++)
+        {
+            char maskChar = _mask[i];
+            bool ok = maskChar == 'S'
+                ? TryGetStatic(i, out char staticChar) && staticChar == value[i]
+                : Accepts(maskChar, value[i]);
+            if (!ok)
+                return false;
         }
+        return true;
     }
+
+    private bool TryGetStatic(int index, out char staticChar)
+    {
+        bool found = index < _staticCharacters.Length;
+        staticChar = found ? _staticCharacters[index] : '\0';
+        return found;
+    }
+
+    private static bool Accepts(char maskChar, char c) => maskChar switch
+    {
+        'A' => char.IsLetter(c),
+        '0' => char.IsDigit(c),
+        '9' => char.IsDigit(c) || AllowedFor9.Contains(c),
+        'X' => !char.IsControl(c) && !char.IsWhiteSpace(c) && !char.IsSurrogate(c) && !char.IsSymbol(c),
+        _ => false
+    };
 }

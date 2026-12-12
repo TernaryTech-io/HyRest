@@ -32,8 +32,9 @@ HyRest simplifies working with Hyland's OnBase REST API by providing an intuitiv
 - ✅ Document reindexing
 - ✅ Note management
 - ✅ Authentication with Hyland Identity Server
-- 🚧 Workflow operations (coming soon)
-- 🚧 WorkView operations (coming soon)
+- ✅ Workflow: life cycles, queues, work items, and ad hoc, system and API tasks
+- ✅ WorkView: applications, classes, objects (create, read, update, delete), queries, filters, filter bars and data sets
+- ✅ Administration: users, user groups and their rights, password policies, and document type, keyword type and file type configuration
 - 🚧 Forms integration (coming soon)
 
 ## Documentation
@@ -43,7 +44,7 @@ HyRest simplifies working with Hyland's OnBase REST API by providing an intuitiv
 
 ### Prerequisites
 
-- **.NET 8.0** or later
+- **.NET 10.0** or later
 - **Hyland OnBase** with REST API enabled
 - **Hyland Identity Server** configured
 - Valid OnBase user credentials or API client credentials
@@ -176,7 +177,7 @@ HyRest offers two application patterns to suit different use cases:
 
 #### OnBaseScopedApp
 
-The scoped app implements `IDisposable` and `IAsyncDisposable`, automatically handling authentication and session cleanup. Additionally, HyRest utilizes Microsofts `HybridCache` to cache type collection results so that background searches for document types, keyword types, etc, are fast for the user.
+The scoped app implements `IDisposable` and `IAsyncDisposable`, automatically handling authentication and session cleanup. HyRest caches configuration items (document types, keyword types, queues and so on) per user, so repeated lookups do not call OnBase again.
 
 ```csharp
 using var scoped = appBuilder.BuildScoped();
@@ -338,6 +339,64 @@ doc.KeywordCollection
 
 doc.UpdateKeywords(); //Commit the keyword updates.
 ```
+
+### Working with Workflow
+
+Read the work items in a queue, then run an ad hoc task on them:
+
+```csharp
+var lifeCycle = app.Workflow.LifeCycles["AP Approval"];
+var queue = lifeCycle.Queues.First(q => q.Name == "Review");
+
+var result = await queue.GetWorkItemsAsync(maxResults: 100);
+foreach (var item in result.WorkItems)
+    app.Logger.LogInformation($"{item.Id}: {item.GetDisplayValue("Invoice #")}");
+
+var approve = (await queue.GetAdHocTasksAsync()).First(t => t.Name == "Approve");
+var outcome = await approve.ExecuteAsync(result.WorkItems);
+if (outcome is { IsFailed: true })
+    app.Logger.LogWarning(outcome.Problem?.Detail);
+```
+
+See [Workflow](/docs/Workflow.md) for filters, system and API tasks, and work item history.
+
+### Working with WorkView
+
+Query a class, change an object, and save it:
+
+```csharp
+var invoice = app.WorkView.Classes["Invoice"];
+
+var open = await invoice.CreateQuery()
+    .Where("Status", Operator.Equal, "Open")
+    .And("Amount", Operator.GreaterThan, 1000m)
+    .Select("Number", "Amount", "Customer.Name")
+    .ExecuteAsync();
+
+var first = open.Objects[0];
+first.SetValue("Status", "Approved");
+await first.SaveAsync();
+```
+
+See [WorkView](/docs/WorkView.md) for saved filters, creating objects, data sets and validation errors.
+
+### Administering OnBase
+
+Create a user, put it in a group, and give the group a document type:
+
+```csharp
+var clerks = app.Administration.UserGroups["CLERKS"];
+var user = await app.Administration.Users.CreateAsync("NEWBIE", "Initial-Pa55", [clerks],
+    u => u.RealName = "New Person");
+
+await user.UpdateAsync(u => u.EmailAddress = "newbie@example.com");
+
+var invoice = app.Administration.DocumentTypes["Invoice"];
+var allowed = await clerks.GetDocumentTypesAsync();
+await clerks.SetDocumentTypesAsync(allowed.Append(invoice));
+```
+
+See [Administration](/docs/Administration.md) for rights, password policies, keyword types, the change log and EVM.
 
 ## Best Practices
 

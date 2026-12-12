@@ -1,11 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationIcon>Ternary-teal.ico</ApplicationIcon>
     <PackageIcon>Ternary-teal.png</PackageIcon>
-    <VersionPrefix>10.0.24</VersionPrefix>
+    <VersionPrefix>10.0.26</VersionPrefix>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Ternary-teal.ico" />
@@ -13,9 +14,6 @@
   <ItemGroup>
     <PackageReference Include="Duende.AccessTokenManagement.OpenIdConnect" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" />
-    <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" />
-    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
-    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Http" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
@@ -28,7 +26,8 @@
     <Using Include="HyRest.OnBase.Core" />
     <Using Include="HyRest.OnBase.Session" />
     <Using Include="HyRest.OnBase.WorkView" />
-    <Using Include="Ternary.DataConversions" />
+    <Using Include="HyRest.OnBase.Workflow" />
+    <Using Include="Ternary.Data.Conversion" />
     <Using Include="HyRest.API" />
     <Using Include="HyRest.API.Models" />
     <Using Include="HyRest.Identity" />
@@ -45,6 +44,9 @@
     <None Include=".spec\refitter-commands.txt" />
     <None Include=".spec\workflow-specification.json" />
     <None Include=".spec\workview-specification.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="HyRest.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HyRest.Abstractions\HyRest.Abstractions.csproj" />

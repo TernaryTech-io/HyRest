@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+﻿using HyRest.Utilities;
 
 namespace HyRest.Hyland.IdentityAdministration;
 
@@ -7,15 +7,16 @@ public class IdentityAdmin : IdentityAdminBase<IdentityAdminService>, IIdentityA
     private Tenant? _tenant { get; set; }
     public IdentityAdmin(HylandIdentity app, IdentityAdminService service) : base(app, service)
     {
-        GetFirstTenant().Wait();
+        SyncBridge.Run(_ => GetFirstTenant(), TimeSpan.FromSeconds(App.ClientOptions.RequestTimeOut));
     }
-    public HylandIdentity App { get => (HylandIdentity)base.App; }
+    /// <summary>The Identity app this module belongs to.</summary>
+    public new HylandIdentity App => (HylandIdentity)base.App;
     internal Tenant? Tenant
     {
         get
         {
             if (_tenant == null)
-                GetFirstTenant().Wait();
+                SyncBridge.Run(_ => GetFirstTenant(), TimeSpan.FromSeconds(App.ClientOptions.RequestTimeOut));
             return _tenant;
         }
     }
@@ -31,16 +32,9 @@ public class IdentityAdmin : IdentityAdminBase<IdentityAdminService>, IIdentityA
         => new NewClientProperties(this, model);
     public async Task<Client> AddNewClient(NewClientProperties props)
     {
-        if (_tenant == null)
-            throw new Exception("No Tenant is loaded.");
-        var model = props.ToModel();
-        var json = JsonSerializer.Serialize(model, new JsonSerializerOptions { WriteIndented = true});
-        Console.WriteLine(json);
-        var client = Service.CreateClientAsync(_tenant.Id, model);
-        client.Wait(TimeSpan.FromSeconds(App.ClientOptions.RequestTimeOut));
-        if (client.IsFaulted || client.IsCanceled)
-            throw client.Exception ?? new Exception("Failed to create client");
-        return client.Result;
+        var tenant = Tenant ?? throw new InvalidOperationException("No tenant is loaded.");
+        return await Service.CreateClientAsync(tenant.Id, props.ToModel())
+            ?? throw new InvalidOperationException("Identity Server did not return the new client.");
     }
     public async Task<Tenant> AddOrModifyTenant(CreateModifyTenant tenant)
     {
@@ -51,17 +45,18 @@ public class IdentityAdmin : IdentityAdminBase<IdentityAdminService>, IIdentityA
         else
             tenantModel = await Service.UpdateTenantAsync(id, tenant);
         if (tenantModel == null)
-            throw new Exception("Failed to update or create tenant.");
+            throw new InvalidOperationException("Failed to update or create the tenant.");
         return new Tenant(tenantModel);
     }
 
     private async Task GetFirstTenant()
     {
         var list = await Service.ListTenantsAsync();
-        var first = list.FirstOrDefault();
-        if (first == null)
+        var first = list?.FirstOrDefault();
+        if (first?.Id is not { } id)
             return;
-        var tenant = await Service.GetTenantAsync(first.Id);
-        _tenant = new Tenant(tenant);
+        var tenant = await Service.GetTenantAsync(id);
+        if (tenant is not null)
+            _tenant = new Tenant(tenant);
     }
 }

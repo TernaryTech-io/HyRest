@@ -2,6 +2,7 @@
 
 namespace HyRest.OnBase.Core;
 
+/// <summary>A lock held on a document.</summary>
 public sealed class DocumentLock : OnBaseBaseService<OnBaseCore, LockInfoModel>
 {
     private readonly DocumentModel _doc;
@@ -9,12 +10,17 @@ public sealed class DocumentLock : OnBaseBaseService<OnBaseCore, LockInfoModel>
     {
         _doc = doc;
     }
-    public void DeleteLock() => DeleteLockAsync().Wait(Module.App.RequestTimeOut);
+    /// <summary>Releases the lock.</summary>
+    public void DeleteLock() => Sync(_ => DeleteLockAsync());
+    /// <summary>Releases the lock.</summary>
     public Task DeleteLockAsync(CancellationToken token = default) 
         => Module.Service.DeleteDocumentLock(_doc.Id, Item.LockType, token);
-    public void CreateLock(LockType lockType) => CreateLockAsync(lockType).Wait(Module.App.RequestTimeOut);
+    /// <summary>Takes a lock of this kind on the document.</summary>
+    public void CreateLock(LockType lockType) => Sync(_ => CreateLockAsync(lockType));
+    /// <summary>Takes a lock of this kind on the document.</summary>
     public Task CreateLockAsync(LockType lockType, CancellationToken token = default)
         => Module.Service.CreateDocumentLock(_doc.Id, lockType, token);
+    /// <inheritdoc />
     public override string? ToJson()
         => JsonUtility.Serialize(this);
 }

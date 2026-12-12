@@ -3,18 +3,16 @@
 public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnBaseCoreService
 {
     private Task<CustomQueryCollectionModel?> _getCustomQueries(IEnumerable<string> ids, IEnumerable<string> systemNames, CancellationToken token = default)
-        => Run(Api.GetCustomQueryCollection(ids, systemNames, Options.DefaultLanguage), token);
+        => Run(api => api.GetCustomQueryCollection(ids, systemNames, Options.DefaultLanguage), token);
     private Task<CustomQueryModel?> _getCustomQuery(string id, CancellationToken token = default)
-        => Run(Api.GetCustomQueryById(id, Options.DefaultLanguage), token);
+        => Run(api => api.GetCustomQueryById(id, Options.DefaultLanguage), token);
     public async Task<CustomQueryCollectionModel?> GetCustomQueries(CancellationToken token = default)
     {
         var col = await _getCustomQueries([], [], token);
         if (col != null)
         {
-            col.Items.ToList().ForEach(async i =>
-            {
+            foreach (var i in col.Items)
                 await Cache.SetAsync(i, token, CachePrefix);
-            });
             return col;
         }
         else
@@ -39,9 +37,9 @@ public partial class OnBaseCoreService : OnBaseService<IOnBaseDocumentAPI>, IOnB
         return item;
     }
     public Task<CustomQueryKeywordTypeCollectionModel?> GetKeywordsForCustomQuery(string id, CancellationToken token = default)
-        => Run(Api.GetKeywordTypeCollectionForCustomQuery(id), token);
+        => Run(api => api.GetKeywordTypeCollectionForCustomQuery(id), token);
     public Task<QueryResultsModel?> GetQueryResults(string id, CancellationToken token = default)
-        => Run(Api.GetResultCollectionForDocumentQuery(id), token);
+        => Run(api => api.GetResultCollectionForDocumentQuery(id), token);
     public Task<QueriesPostResponseModel?> PostDocumentQuery(QueryInformationModel model, bool includeItemCount = false, CancellationToken token = default)
-        => Run(Api.PostDocumentQuery(model, includeItemCount), token);
+        => Run(api => api.PostDocumentQuery(model, includeItemCount), token);
 }

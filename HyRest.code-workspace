@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../HyRest.Abstractions"
+		},
+		{
+			"path": "../HyRest.DependencyInjection"
+		},
+		{
+			"path": "../HyRest.FileTypeMapping"
+		}
+	],
+	"settings": {}
+}
