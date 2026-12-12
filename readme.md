@@ -32,8 +32,8 @@ HyRest simplifies working with Hyland's OnBase REST API by providing an intuitiv
 - ✅ Document reindexing
 - ✅ Note management
 - ✅ Authentication with Hyland Identity Server
-- 🚧 Workflow operations (coming soon)
-- 🚧 WorkView operations (coming soon)
+- ✅ Workflow: life cycles, queues, work items, and ad hoc, system and API tasks
+- 🚧 WorkView: applications, classes and filters (in progress)
 - 🚧 Forms integration (coming soon)
 
 ## Documentation
@@ -43,7 +43,7 @@ HyRest simplifies working with Hyland's OnBase REST API by providing an intuitiv
 
 ### Prerequisites
 
-- **.NET 8.0** or later
+- **.NET 10.0** or later
 - **Hyland OnBase** with REST API enabled
 - **Hyland Identity Server** configured
 - Valid OnBase user credentials or API client credentials
@@ -176,7 +176,7 @@ HyRest offers two application patterns to suit different use cases:
 
 #### OnBaseScopedApp
 
-The scoped app implements `IDisposable` and `IAsyncDisposable`, automatically handling authentication and session cleanup. Additionally, HyRest utilizes Microsofts `HybridCache` to cache type collection results so that background searches for document types, keyword types, etc, are fast for the user.
+The scoped app implements `IDisposable` and `IAsyncDisposable`, automatically handling authentication and session cleanup. HyRest caches configuration items (document types, keyword types, queues and so on) per user, so repeated lookups do not call OnBase again.
 
 ```csharp
 using var scoped = appBuilder.BuildScoped();
@@ -338,6 +338,26 @@ doc.KeywordCollection
 
 doc.UpdateKeywords(); //Commit the keyword updates.
 ```
+
+### Working with Workflow
+
+Read the work items in a queue, then run an ad hoc task on them:
+
+```csharp
+var lifeCycle = app.Workflow.LifeCycles["AP Approval"];
+var queue = lifeCycle.Queues.First(q => q.Name == "Review");
+
+var result = await queue.GetWorkItemsAsync(maxResults: 100);
+foreach (var item in result.WorkItems)
+    app.Logger.LogInformation($"{item.Id}: {item.GetDisplayValue("Invoice #")}");
+
+var approve = (await queue.GetAdHocTasksAsync()).First(t => t.Name == "Approve");
+var outcome = await approve.ExecuteAsync(result.WorkItems);
+if (outcome is { IsFailed: true })
+    app.Logger.LogWarning(outcome.Problem?.Detail);
+```
+
+See [Workflow](/docs/Workflow.md) for filters, system and API tasks, and work item history.
 
 ## Best Practices
 
